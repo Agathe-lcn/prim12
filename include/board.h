@@ -6,6 +6,39 @@
 
 typedef struct Board board; 
 
+
+/*
+@requires : rien
+@assigns : alloue la mémoire nécessaire pour créer un nouveau plateau
+@ensures : renvoie un board sans joueuse et sans carte mise de côté. 
+Le fait de ne rien initialiser ici vous permettra dans la partie recherche de faire des expériences en modifiant le nombre d'équipes ou de joueuses par équipe ou en mettant des cartes de côté au début du jeu.
+*/
+board create_board();
+
+
+/*
+@requires : un plateau 
+@assigns : libère la mémoire
+@ensures : rien
+*/
+void free_board(board b);
+
+
+/*
+@requires : rien
+@assigns : rien
+@ensures : ajoute une équipe au tableau qui est intialement vide et a un score nul, elle a un id qui correspond à l'ordre d'apparutiond es équipes en commençant par 0
+*/
+void add_team(board b);
+
+
+/*
+@requires : rien
+@assigns : 
+@ensures : Renvoie le nombre d'équipes présentes dans sur le plateau.
+*/
+int get_number_of_teams(board b);
+
 /*
 @requires
 @assigns
@@ -13,34 +46,16 @@ typedef struct Board board;
 */
 
 /*
-@requires : rien
-@assigns : alloue la mémoire nécessaire pour créer un nouveau plateau
-@ensures : renvoie un board sans joueuse et sans carte mise de côté. Le fait de ne rien initialiser ici vous permettra dans la partie recherche de faire des expériences en modifiant le nombre d'équipes ou de joueuses par équipe ou en mettant des cartes de côté au début du jeu.
+@requires : team_id doit correspondre à un numéro d'équipe et joueuse à une joueuse conforme 
+@assigns : rien
+@ensures : La joueuse  
 */
-//une signature de fonction create_board qui ne prend rien en entrée et renvoie un board
-// initialement . Cette fonction devra allouer
-// la mémoire nécessaire pour créer un nouveau plateau. Le fait de ne rien initialiser ici
-// vous permettra dans la partie recherche de faire des expériences en modifiant le nombre 
-// d'équipes ou de joueuses par équipe ou en mettant des cartes de côté au début du jeu.
-board create_board();
-
-//Cette fonction devra libérer toute la mémoire allouée au plateau donné en entrée.
-void free_board(board b);
-
-
-// Cette fonction devra ajouter une équipe au plateau. Cette équipe sera initialement vide et a un score nul. 
-// Chaque équipe se voit attribuer un id. La première équipe a l'id 0, la seconde l'id 1, ...
-void add_team(board b);
-
-
-// Cette fonction devra renvoyer le nombre d'équipes présentes dans sur le plateau.
-int get_number_of_teams(board b);
-
 // une signature de fonction add_player_to_team qui prend un board, un entier team_id et une joueuse 
 // en entrée et ne renvoie rien. Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id. 
 // Chaque joueuse ajoutée se voit attribuer un index dans l'équipe. La première joueuse de l'équipe 
 // a l'index 0, la seconde l'index 1, ...
-int add_player_to_team(board b);
+int add_player_to_team(board b, int team_id, player p);
+
 
 // Cette fonction devra renvoyer le nombre de joueuses dans l'équipe dont l'id est team_id.
 int get_number_of_players_in_team(board b, int team_id);
