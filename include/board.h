@@ -45,25 +45,31 @@ int get_number_of_teams(board b);
 @ensures
 */
 
-/*
-@requires : team_id doit correspondre à un numéro d'équipe et joueuse à une joueuse conforme 
-@assigns : rien
-@ensures : La joueuse  
-*/
 /**
-* \bref : Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id.
-* \param : un board b, un entier team_id, une joueuse p  
-// Chaque joueuse ajoutée se voit attribuer un index dans l'équipe. La première joueuse de l'équipe 
-// a l'index 0, la seconde l'index 1, ...
+* \bref Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id.
+* \param un board b, un entier team_id, une joueuse p  
+* \attention \team_id doit être un entier positif 
+*  Chaque joueuse ajoutée se voit attribuer un index dans l'équipe. La première joueuse de l'équipe 
+* a l'index 0, la seconde l'index 1, ...
+* \return l'index de la joueuse ajoutée
 */
 int add_player_to_team(board b, int team_id, player p);
 
-
-// Cette fonction devra renvoyer le nombre de joueuses dans l'équipe dont l'id est team_id.
+/**
+* \bref Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id.
+* \param un board b, un entier team_id
+* \attention \team_id doit être un entier positif 
+* \return  le nombre de joueuses dans l'équipe dont l'id est \team_id
+*/
 int get_number_of_players_in_team(board b, int team_id);
 
-// une signature de fonction add_player_to_team qui prend un board, un entier team_id et une joueuse en entrée et 
-// ne renvoie rien. Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id. Chaque joueuse ajoutée 
+/**
+* \bref Cette fonction devra renvoyer la joueuse de l'équipe dont l'id est \team_id et dont l'indice dans l'équipe est \player_index.
+* \param un board \b, un entier \team_id et un indice de joueuse \player_index
+* \attention \team_id doit être un entier positif et \player_index doit être un entier positif 
+* \return rien
+*/
+// Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id. Chaque joueuse ajoutée 
 // se voit attribuer un index dans l'équipe. La première joueuse de l'équipe a l'index 0, la seconde l'index 1, ... 
 player get_player(board b, int team_id, int player_index);
 
