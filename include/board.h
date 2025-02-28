@@ -50,10 +50,12 @@ int get_number_of_teams(board b);
 @assigns : rien
 @ensures : La joueuse  
 */
-// une signature de fonction add_player_to_team qui prend un board, un entier team_id et une joueuse 
-// en entrée et ne renvoie rien. Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id. 
+/**
+* \bref : Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id.
+* \param : un board b, un entier team_id, une joueuse p  
 // Chaque joueuse ajoutée se voit attribuer un index dans l'équipe. La première joueuse de l'équipe 
 // a l'index 0, la seconde l'index 1, ...
+*/
 int add_player_to_team(board b, int team_id, player p);
 
 
