@@ -69,20 +69,32 @@ int get_number_of_players_in_team(board b, int team_id);
 * \attention \team_id doit être un entier positif et \player_index doit être un entier positif 
 * \return rien
 */
-// Cette fonction devra ajouter la joueuse à l'équipe dont l'id est team_id. Chaque joueuse ajoutée 
-// se voit attribuer un index dans l'équipe. La première joueuse de l'équipe a l'index 0, la seconde l'index 1, ... 
 player get_player(board b, int team_id, int player_index);
 
-// Cette fonction devra renvoyer le score de l'équipe dont l'id est team_id.
+/**
+* \bref Cette fonction devra renvoyer le score de l'équipe dont l'id est \team_id.
+* \param un board \b, un entier \team_id 
+* \attention \team_id doit être un entier positif 
+* \return un entier qui correspond au score de la team \team_id
+*/
 int get_score_of_team(board b, int team_id);
 
-// Cette fonction devra remplacer le score de l'équipe dont l'id est team_id par la valeur donnée en entrée.
+/**
+* \bref Cette fonction devra remplacer le score de l'équipe dont l'id est \team_id par la valeur donnée en entrée.
+* \param un board \b, un entier \team_id, un entier \n_score
+* \attention \team_id doit être un entier positif et \n_score doit être un entier positif
+* \return rien
+*/
 void set_score_of_team(board b, int team_id, int n_score);
 
-
-// ajouter la carte à l'ensemble des cartes mises de côté. 
-// Cette fonction ne modifie pas les mains ou les cartes posées sur la table. 
-// Chaque carte se voit attribuer un index. La première carte a l'index 0, la seconde a l'index 1, ...
+/**
+* \bref Ajoute la carte à l'ensemble des cartes mises de côté.
+* \param un board \b, un entier \team_id, un entier \n_score
+* \attention \team_id doit être un entier positif et \n_score doit être un entier positif
+* \attention Cette fonction ne modifie pas les mains ou les cartes posées sur la table.
+* \detail Chaque carte se voit attribuer un index. La première carte a l'index 0, la seconde a l'index 1, ...
+* \return rien
+*/
 void add_out_of_game_card(board b, card c);
 
 // renvoyer le nombre de cartes mises de côté.
