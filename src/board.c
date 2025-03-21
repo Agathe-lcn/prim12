@@ -61,9 +61,16 @@ int add_player_to_team(board b, int team_id, player p){
     assert(team_id < nb_team);
     //l'index de la joueuse est son index dans le tableau
  
-    if( b->team[team_id] == NULL ){
-        b-
+    player* n_team = malloc((b->nb_player[team_id]+1)*sizeof(player));
+    if( b->t[team_id] != NULL ){
+        for(int i =0; i<b->nb_player[team_id]; i++){
+            n_team[i] = b->t[team_id][i];
+        }
     }
+    b->nb_player[team_id]++;
+    n_team[b->nb_player[team_id]] = p;
+    b->t[team_id] = n_team;
+    b->nb_player[team_id]++;
 }
 
 int get_number_of_players_in_team(board b, int team_id){
@@ -100,6 +107,23 @@ int get_number_of_out_of_game_cards(board b){
 }
 
 card get_out_of_game_card(board b, int card_index){
-    
+    assert(card_index >0);
+    return b->cmdc[card_index];
+}
+
+void remove_out_of_game_card(board b, card c){
+    int i =0;
+    while(i<b->nb_card && b->cmdc[i] != c){
+        i++;
+    }
+    b->nb_card--;
+    card* n_cmdc = malloc(b->nb_card*sizeof(card));
+    for(int k = 0; k<i; k++){
+        n_cmdc[i] = cmdc[i];
+    }
+
+    for(int k = i; k<b->nb_card; k++){
+        n_cmdc[i] = cmdc[i+1];
+    }
 }
 
