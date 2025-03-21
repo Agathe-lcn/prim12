@@ -1,9 +1,10 @@
 #include <stdlib.h>
+#include <string.h>
 
 #include "../include/player.h"
 
 struct splayer{
-    int id;
+    int id; 
     card *en_main;  //les cartes que la joueuse a en main
     card *table;    //les cartes que la joueuse a posé sur la table
     char *ardoise;
@@ -13,16 +14,20 @@ struct splayer{
 
 player joueuses[4];
 int indice = 0;
+int id = 0;
 
 
 player create_player(){
-    player p;
+    player p = malloc(sizeof(struct splayer));
     p->nb_cartes_main = 0;
-    p->en_main = malloc(sizeof(card));
-    p->table = malloc(sizeof(card));
-    p->ardoise = malloc(sizeof(char));
-    joueuses[indice] = p;
+    p->nb_cartes_table = 0;
+    p->id = id;
+    p->en_main = malloc(1000*sizeof(card));
+    p->table = malloc(1000*sizeof(card));
+    p->ardoise = malloc(100*sizeof(char));
+    joueuses[indice] = p; 
     indice ++;
+    id ++;
     return p;
 }
 
@@ -38,7 +43,7 @@ int get_player_id(player p){
 }
 
 player get_player_by_id(int n){
-    player p;
+    player p = NULL;
     for (int i=0; i<4; i++){
         if (joueuses[i]->id == n)
             p = joueuses[i];
@@ -93,7 +98,7 @@ void remove_played_card(player p, card c){
 }
 
 int get_slate(player p){
-    return (p->ardoise == "Victoire");
+    return (strcmp(p->ardoise,"Victoire"));
 }
 
 void set_slate(player p, int n){
