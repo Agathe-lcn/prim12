@@ -12,9 +12,9 @@ struct splayer{
     int nb_cartes_table;
 };
 
-player joueuses[4];
-int indice = 0;
-int id = 0;
+player joueuses[4];     //pour stocker l'ensemble des joueueses
+int indice = 0;         //pour stocker une joueuse dans le tableau joueuses 
+int id = 0;             //pour afffecter un indice unique aux joueuses
 
 
 player create_player(){
@@ -35,6 +35,7 @@ void free_player(player p){
     free(p->en_main);
     free(p->table);
     free(p->ardoise);
+    free(p);
 }
 
 int get_player_id(player p){
@@ -43,11 +44,11 @@ int get_player_id(player p){
 }
 
 player get_player_by_id(int n){
-    player p = NULL;
-    for (int i=0; i<4; i++){
-        if (joueuses[i]->id == n)
-            p = joueuses[i];
-    }
+    player p = malloc(sizeof(struct splayer));
+    int i=0;
+    while (joueuses[i]->id != n)
+        i++;
+    p = joueuses[i];
     return p;
 }
 
@@ -92,7 +93,7 @@ void remove_played_card(player p, card c){
     while (p->table[i] != c)
         i++;
     int n = p->nb_cartes_table;
-    for (int k=i; k<n - 1; k++)
+    for (int k=i; k<n-1; k++)
         p->table[i] = p->table[i+1];
     p->nb_cartes_table --;
 }
