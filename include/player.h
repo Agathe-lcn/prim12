@@ -3,6 +3,7 @@
 
 #include "card.h"
 
+
 typedef struct splayer* player;
 
 /**
