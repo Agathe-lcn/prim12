@@ -24,7 +24,7 @@ struct Board{
 
 board create(){
     board b = malloc(sizeof(struct Board));
-    asset(b!=NULL);
+    assert(b!=NULL);
 
     b->cmdc = NULL;
     b->nb_card = 0;
@@ -45,13 +45,18 @@ board create(){
 
 void free_board(board b){
     free(b->cmdc);
+    b->cmdc = NULL;
     free(b->score);
+    b->score = NULL;
     free(b->nb_player);
+    b->nb_player = NULL;
     for (int i = 0; i < b->nb_team; i++) {
         free(b->t[i]);
     }
     free(b->t);
+    b->t  = NULL;
     free(b);
+    b= NULL;
 }
 
 /**
@@ -185,6 +190,18 @@ void set_score_of_team(board b, int team_id, int n_score){
     b->score[team_id] = n_score;
 }
 
+/**
+ * \brief Met une carte donnée de côté.
+ *
+ * \details Cette fonction ajoute une carte à l'ensemble des cartes mises de côté en allouant de la mémoire pour la stocker.
+ * Elle copie les cartes existantes avant d'ajouter la nouvelle carte.
+ *
+ * \param b : Le plateau de jeu.
+ * \param c : La carte à mettre de côté.
+ *
+ * @attention La mémoire est réallouée dynamiquement, il est important de libérer correctement la mémoire du plateau.
+ */
+
 void add_out_of_game_card(board b, card c){
     card* n_cmdc = malloc((b->nb_card+1)*sizeof(card));
     assert(n_cmdc != NULL);
@@ -193,7 +210,7 @@ void add_out_of_game_card(board b, card c){
             n_cmdc[i] = b->cmdc[i];
         }
     }
-    n_cmdc[nb_card] = c;
+    n_cmdc[b->nb_card] = c;
     free(b->cmdc);
     b->cmdc = n_cmdc;
     b->nb_card++;
@@ -210,6 +227,15 @@ int get_number_of_out_of_game_cards(board b){
     return b->nb_card;
 }
 
+/**
+ * \brief Retourne une carte mise de côté dont on connait l'index.
+ *
+ * \param b : Le plateau de jeu.
+ * \param card_index : Index de la carte.
+ *
+ * \return La carte demandée.
+ */
+
 card get_out_of_game_card(board b, int card_index){
     assert(card_index >= 0 && card_index < b->nb_card);
     return b->cmdc[card_index];
@@ -218,12 +244,13 @@ card get_out_of_game_card(board b, int card_index){
 /**
  * \brief Cette fonction devra supprimer la carte de l'ensemble des cartes mises de côté.
  *
- * \details Cette fonction recherche la carte spécifiée dans la liste des cartes hors jeu.
- *          Si elle est trouvée, elle est supprimée et la liste est mise à jour en conséquence.
+ * \details Cette fonction recherche la carte en argument dans la liste des cartes hors jeu. Si elle est trouvée, elle est supprimée et la liste est mise à jour en conséquence.
  *
- * \param b plateau du jeu.
- * \param c Carte à supprimer.
+ * \param b : Le plateau du jeu.
+ * \param c : La carte à supprimer.
+ *
  * \return Aucune valeur de retour.
+ *
  * \attention La fonction ne fait rien si la carte n'est pas trouvée.
  */
 
