@@ -1,0 +1,104 @@
+#include <stdlib.h>
+
+#include "../include/player.h"
+
+struct splayer{
+    int id;
+    card *en_main;  //les cartes que la joueuse a en main
+    card *table;    //les cartes que la joueuse a posé sur la table
+    char *ardoise;
+    int nb_cartes_main;
+    int nb_cartes_table;
+};
+
+player joueuses[4];
+int indice = 0;
+
+
+player create_player(){
+    player p;
+    p->nb_cartes_main = 0;
+    p->en_main = malloc(sizeof(card));
+    p->table = malloc(sizeof(card));
+    p->ardoise = malloc(sizeof(char));
+    joueuses[indice] = p;
+    indice ++;
+    return p;
+}
+
+void free_player(player p){
+    free(p->en_main);
+    free(p->table);
+    free(p->ardoise);
+}
+
+int get_player_id(player p){
+    int id = p->id;
+    return id;
+}
+
+player get_player_by_id(int n){
+    player p;
+    for (int i=0; i<4; i++){
+        if (joueuses[i]->id == n)
+            p = joueuses[i];
+    }
+    return p;
+}
+
+void add_card_to_hand(player p, card c){
+    p -> en_main[p->nb_cartes_main] = c;
+    p -> nb_cartes_main ++;
+}
+
+int get_size_of_hand(player p){
+    return p->nb_cartes_main;
+}
+
+card get_card_in_hand(player p, int card_index){
+    return p->en_main[card_index];
+}
+
+void remove_card_from_hand(player p, card c){
+    int i = 0;
+    while (p->en_main[i] != c)
+        i++;
+    int n = p->nb_cartes_main;
+    for (int k=i; k<n - 1; k++)
+        p->en_main[i] = p->en_main[i+1];
+    p->nb_cartes_main --;
+}
+
+void play_card(player p, card c){
+    int n = p->nb_cartes_table;
+    p->table[n] = c;
+}
+
+int get_number_of_played_cards(player p){
+    return p->nb_cartes_table;
+}
+
+card get_played_card(player p, int card_index){
+    return p->table[card_index];
+}
+
+void remove_played_card(player p, card c){
+    int i = 0;
+    while (p->table[i] != c)
+        i++;
+    int n = p->nb_cartes_table;
+    for (int k=i; k<n - 1; k++)
+        p->table[i] = p->table[i+1];
+    p->nb_cartes_table --;
+}
+
+int get_slate(player p){
+    return (p->ardoise == "Victoire");
+}
+
+void set_slate(player p, int n){
+    if (n)
+        p->ardoise = "Victoire";
+    else
+        p->ardoise = "Défaite";
+}
