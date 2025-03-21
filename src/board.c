@@ -1,39 +1,72 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "board.h"
 
 struct Board{
-    int nb_team;
-    player** t;
-    int* nb_player;
-    card* cmdc; //cartes mises de côté
-    int* score;
-    int nb_card;
-}
+    int nb_team; /** Nombre d'équipes */
+    player** t; /** Tableau d'équipes qui sont eux -même des tableaux de joueurs*/
+    int* nb_player; /** Tableau avec le nombre de playeur dans chaque équipe */
+    card* cmdc; /** Cartes mises de côté */
+    int* score; /** Score de chaque équipe  */
+    int nb_card; /** Nombre de cartes mises de coté*/
+}board;
+
+/**
+ * \brief Crée un nouveau plateau de jeu.
+ *
+ * \details Initialise un plateau de jeu vide avec aucun joueur ni équipe.Alloue dynamiquement la mémoire pour la structure du plateau.
+ *
+ * \return Un pointeur vers la structure du plateau de jeu.
+ *
+ * \attention La mémoire allouée doit être libérée avec `free_board`.
+ */
 
 board create(){
     board b = malloc(sizeof(struct Board));
+    asset(b!=NULL);
 
     b->cmdc = NULL;
-    b->nb_cartes = 0;
-
+    b->nb_card = 0;
     b->score = NULL;
     b->t = NULL;
     b->nb_team = 0;
     b->nb_player = NULL;
-    // le nombre d'équipe est null pour l'instant donc je n'alloue pas de mémoire pour le score
     return b;
 }
 
+/**
+ * \brief Libère la mémoire allouée au plateau de jeu.
+ *
+ * \details Cette fonction libère toutes les allocations mémoire associées au plateau.
+ *
+ * \param b : Le plateau de jeu à libérer.
+ */
+
 void free_board(board b){
     free(b->cmdc);
+    free(b->score);
+    free(b->nb_player);
+    for (int i = 0; i < b->nb_team; i++) {
+        free(b->t[i]);
+    }
+    free(b->t);
     free(b);
 }
+
+/**
+ * \brief Ajoute une nouvelle équipe au plateau. 
+ *
+ * \details Augmente le nombre d'équipes et alloue dynamiquement de la mémoire pour stocker les nouveaux scores et équipes.
+ *
+ * \param b : Le plateau de jeu.
+ */
 
 void add_team(board b){
     b->nb_team++;
 
-    int* n_score = malloc((b->nb_team+1)*sizeof(int));
+    int* n_score = malloc((b->nb_team)*sizeof(int));
+    assert(n_score != NULL);
     for(int i = 0; i<(b->nb_team-1); i++){
         n_score[i] = b->score[i]; 
     }
@@ -41,10 +74,11 @@ void add_team(board b){
     free(b->score);
     b->score = n_score;
 
-    team* n_t = malloc((b->nb_team+1)*sizeof(team));
-    if (nb_team !=1){
+    player** n_t = malloc((b->nb_team)*sizeof(player*));
+    assert(n_t != NULL);
+    if (b->nb_team != 1){
         for(int i =0; i<(b->nb_team-1); i++){
-            n_t[i] = b->t[i]
+            n_t[i] = b->t[i];
         }
     }
     n_t[b->nb_team-1] = NULL;
@@ -52,13 +86,32 @@ void add_team(board b){
     b->t = n_t;
 }
 
+/**
+ * \brief Retourne le nombre d'équipes.
+ *
+ * \param b : Le plateau de jeu.
+ *
+ * \return Le nombre d'équipes.
+ */
+
 int get_number_of_teams(board b){
-    return b->nb_teams;
+    return b->nb_team;
 }
 
+/**
+ * \brief Ajoute un joueur à une équipe donnée.
+ *
+ * \param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+ * \param p : Joueur à ajouter à l'équipe \a team_id.
+ *
+ * \return : L'index du joueur ajouté.
+ *
+ * \attention L'équipe doit exister avant d'ajouter un joueur.
+ */
+
 int add_player_to_team(board b, int team_id, player p){
-    assert(team_id >= 0);
-    assert(team_id < nb_team);
+    assert(team_id >= 0 && team_id < nb_team);
     //l'index de la joueuse est son index dans le tableau
  
     player* n_team = malloc((b->nb_player[team_id]+1)*sizeof(player));
@@ -67,63 +120,134 @@ int add_player_to_team(board b, int team_id, player p){
             n_team[i] = b->t[team_id][i];
         }
     }
-    b->nb_player[team_id]++;
     n_team[b->nb_player[team_id]] = p;
+    free(b->t[team_id]);
+
     b->t[team_id] = n_team;
     b->nb_player[team_id]++;
+    return b->nb_player[team_id]-1;
 }
 
+/**
+ * \brief Retourne le nombre de joueurs dans une équipe donnée.
+ *
+ * \param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+ *
+ * \return Le nombre de joueurs dans l'équipe \a team_id.
+ */
+
 int get_number_of_players_in_team(board b, int team_id){
+    assert(team_id >= 0 && team_id < b->nb_team);
     return b->nb_player[team_id];
 }
 
+/**
+ * \brief Retourne un joueur spécifique d'une équipe.
+ *
+ * param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+ * \param player_index : Index du joueur à renvoyer.
+ *
+ * \return Le joueur demandé.
+ */
+
 player get_player(board b, int team_id, int player_index){
+    assert(team_id >= 0 && team_id < b->nb_team);
+    assert(player_index >= 0 && player_index < b->nb_player[team_id]);
     return b->t[team_id][player_index];
 }
 
+/**
+ * \brief Retourne le score d'une équipe donnée.
+ *
+ * \param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+
+ * \return Score de l'équipe.
+ */
+
 int get_score_of_team(board b, int team_id){
+    assert(team_id >= 0 && team_id < b->nb_team);
     return b->score[team_id];
 }
 
+/**
+ * \brief Assigne un nouveau score à une équipe donnée.
+ *
+ * \param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+ * \param n_score : Nouveau score à attribuer.
+ */
+
 void set_score_of_team(board b, int team_id, int n_score){
+    assert(team_id >= 0 && team_id < b->nb_team);
     b->score[team_id] = n_score;
 }
 
 void add_out_of_game_card(board b, card c){
-    assert(team_id >= 0);
-    assert(team_id < nb_team);
-    card* n_card = malloc((b->nb_card+1)*sizeof(card));
+    card* n_cmdc = malloc((b->nb_card+1)*sizeof(card));
+    assert(n_cmdc != NULL);
     if(b->nb_card != 0){
         for(int i =0; i<b->nb_card; i++){
-            n_card[i] = card[i];
+            n_cmdc[i] = b->cmdc[i];
         }
     }
-    n_card[nb_card] = c;
+    n_cmdc[nb_card] = c;
+    free(b->cmdc);
+    b->cmdc = n_cmdc;
     b->nb_card++;
 }
+
+/**
+ * \brief Retourne le nombre de carte mise de coté sur le plateau du plateau.
+ *
+ * \param b : Le plateau de jeu.
+ * \return Le nombre de cartes mises de côté.
+ */
 
 int get_number_of_out_of_game_cards(board b){
     return b->nb_card;
 }
 
 card get_out_of_game_card(board b, int card_index){
-    assert(card_index >0);
+    assert(card_index >= 0 && card_index < b->nb_card);
     return b->cmdc[card_index];
 }
+
+/**
+ * \brief Cette fonction devra supprimer la carte de l'ensemble des cartes mises de côté.
+ *
+ * \details Cette fonction recherche la carte spécifiée dans la liste des cartes hors jeu.
+ *          Si elle est trouvée, elle est supprimée et la liste est mise à jour en conséquence.
+ *
+ * \param b plateau du jeu.
+ * \param c Carte à supprimer.
+ * \return Aucune valeur de retour.
+ * \attention La fonction ne fait rien si la carte n'est pas trouvée.
+ */
 
 void remove_out_of_game_card(board b, card c){
     int i =0;
     while(i<b->nb_card && b->cmdc[i] != c){
         i++;
     }
-    b->nb_card--;
-    card* n_cmdc = malloc(b->nb_card*sizeof(card));
-    for(int k = 0; k<i; k++){
-        n_cmdc[i] = cmdc[i];
-    }
 
-    for(int k = i; k<b->nb_card; k++){
-        n_cmdc[i] = cmdc[i+1];
+    if (i == b->nb_card) return;
+
+    b->nb_card--;
+    if (b->nb_card == 0) {
+        free(b->cmdc);
+        b->cmdc = NULL;
+    } 
+    else {
+        card* n_cmdc = malloc(b->nb_card * sizeof(card));
+        assert(n_cmdc != NULL);
+        for (int k = 0; k < b->nb_card; k++) {
+            n_cmdc[k] = b->cmdc[k];
+        }
+        free(b->cmdc);
+        b->cmdc = n_cmdc;
     }
 }
 
