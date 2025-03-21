@@ -3,8 +3,8 @@
 
 #include "card.h"
 
-struct player;
-typedef struct player player;
+
+typedef struct splayer* player;
 
 /**
  * \brief crée et renvoie une joueuse sans carte en main, sans carte posée et avec une ardoise vide
@@ -76,7 +76,7 @@ void play_card(player p, card c);
  * \param p une joueuse
  * \return le nombre de cartes jouées posées sur la table de la joueuse */
 
-int get_numbers_of_played_cards(player p);
+int get_number_of_played_cards(player p);
 
 /**
  * \brief renvoie la carte jouée et posée sur la table par la joueuse dont l'indice est card_index
@@ -92,7 +92,7 @@ card get_played_card(player p, int card_index);
  * \param p une joueuse
  * \param c une carte */
 
-void remove_player_card(player p, card c);
+void remove_played_card(player p, card c);
 
 /**
  * \brief renvoie le pari de la joueuse écrit sur son ardoise, codé avec un entier
