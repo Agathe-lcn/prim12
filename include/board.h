@@ -7,7 +7,7 @@
 /**
 * permet d'accéder à toutes les informationsrelatives au plateau de jeu
 */
-typedef struct Board board; 
+typedef struct Board* board; 
 
 
 /**
