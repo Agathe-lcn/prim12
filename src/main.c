@@ -2,18 +2,22 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <time.h>
+
 #include "board.h"
 #include "player.h"
 #include "card.h"
 #include "interface.h"
 
 
-#define NUM_PLAYERS 2
+#define NUM_PLAYERS_PER_TEAM 2
+#define NUM_TEAMS 2
 #define NUM_TURNS 3
-#define JOUEUSE_1 0
-#define JOUEUSE_2 1
+#define INITIAL_CARDS 5
 
-/*Fonctions pour que le joueur arrete quand il veut*/
+/**
+*\brief permet d'arreter le jeu si le joueur le souhaite
+*/
 
 volatile sig_atomic_t quit_requested = 0;
 
@@ -29,100 +33,143 @@ void setup_signal_handler(){
     sigaction(SIGINT, &sa, NULL);
 }
 
-/*fonction qui calcule la somme des valeurs des cartes jouees sur la table*/
-int sum_played_cards(player p){
-    int sum = 0;
-    int n = get_number_of_played_cards(p);
-    for (int i = 0; i <n ; i++){
-        card c= get_played_card(p, i);
-        sum += get_value(c);
+/**
+*\brief calcule la somme des valeurs des cartes jouees sur la table
+*\param p la joueuse qui joue les cartes en question
+*/
 
+int sum_played_cards(board b, int team_id){
+    int sum = 0;
+    int nb_players = get_number_of_players_in_team(b, team_id);
+    for (int i = 0; i <nb_players ; i++){
+        player p = get_player(b, team_id, i);
+        int n = get_number_of_played_cards(p);
+        for (int j = 0; j < n; j++) {
+            card c = get_played_card(p, j);
+            sum += get_value(c);
+        }
     }
     return sum;
 }
 
-/*fonction qui decide qui gagne le point*/
-void apply_points(board b, player p1, player p2, int s1, int s2){
-    if (s1 > s2) {
-        if (get_slate(p1) == 1) set_score_of_team(b, JOUEUSE_1, get_score_of_team(b, JOUEUSE_1) +1);
-        if (get_slate(p2) == 0) set_score_of_team(b, JOUEUSE_2, get_score_of_team(b, JOUEUSE_2));
+/**
+*\brief evalue qui gagne le point
+*\param p1, p2, b, s1, s2 considere le jeu des joueuses pour donner le point
+*/
+void apply_points(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0, int s1) {
+    if (s0 == s1) {
+        display_message("Égalité : aucun point distribué.\n");
+        return;
     }
-    if (s1 < s2){
-        if (get_slate(p1) == 0) set_score_of_team(b, JOUEUSE_1, get_score_of_team(b, JOUEUSE_1));
-        if (get_slate(p2) == 1) set_score_of_team(b, JOUEUSE_2, get_score_of_team(b, JOUEUSE_2) +1);
+
+    int winning_team = (s0 > s1) ? 0 : 1;
+    int losing_team = 1 - winning_team;
+
+    for (int i = 0; i < PLAYERS_PER_TEAM; i++) {
+        if (get_slate(players[winning_team][i]) == 1) {
+            int current = get_score_of_team(b, winning_team);
+            set_score_of_team(b, winning_team, current + 1);
+        }
+        if (get_slate(players[losing_team][i]) == 0) {
+            int current = get_score_of_team(b, losing_team);
+            set_score_of_team(b, losing_team, current + 1);
+        }
     }
-    else {
-        display_message ("Il y a égalité donc aucun point attribué \n")
+}
+
+/**
+*\brief les cartes jouees sont mises de cote
+*\param b, p le plateau et le joueur 
+*/
+
+void collect_played_cards(board b, player p) {
+    int n = get_number_of_played_cards(p);
+    for (int i = 0; i < n; i++) {
+        card c = get_played_card(p, i);
+        add_out_of_game_card(b, c); // Les cartes jouées sont mises de côté
     }
 }
 
 
-int main(){
+
+int main() {
+    srand(time(NULL)); 
     setup_signal_handler();
 
-    board b = create_board();
-    add_team(b); 
-    add_team(b);
+    board plateau = create_board();
+    player players[NUM_TEAMS][PLAYERS_PER_TEAM];
 
-    player j1 = create_player();
-    player j2 = create_player();
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        add_team(plateau);
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            players[t][p] = create_player();
+            add_player_to_team(plateau, t, players[t][p]);
 
-    add_player_to_team (0, JOUEUSE_1, joueuse1);
-    add_player_to_team (1, JOUEUSE_2, joueuse2);
-
-    //Distribution cartes 
-    for (int i = 0; i < 5; i ++){
-        card c1= create_card();
-        set_value(c1, rand() %10 +1);
-        add_card_to_hand(joueuse1, c1);
-
-        card c2 = create_card();
-        set_value (c2, rand() %10 + 1); 
-        add_card_to_hand(joueuse2, c2);
-    }
-
-    for(int tour=0; tour < NUM_TURNS && !quit_requested; tour ++){
-        display_board(b);
-
-        int pari1 = ask_gamble(joueuse1); 
-        int pari2 = ask_gamble(joueuse2); 
-
-        pari1 = ask_gamble(joueuse1); 
-        pari2 = ask_gamble(joueuse2);
-
-        set_slate(joueuse1, pari1);
-        set_slate(joueuse2, pari2);
-
-        if (!quit_requested) {
-            int nb1 = ask_number_of_played_cards(joueuse1);
-            for (int i = 0; i < nb1; i++) {
-                card c = ask_card(joueuse1);
-                play_card(joueuse1, c);
+            
+            for (int i = 0; i < INITIAL_CARDS; i++) {
+                card c = create_card();
+                set_value(c, rand() % 10 + 1);
+                add_card_to_hand(players[t][p], c);
             }
         }
-        
-        if (!quit_requested) {
-            int nb2 = ask_number_of_played_cards(joueuse2);
-            for (int i = 0; i < nb2; i++) {
-                card c = ask_card(joueuse2);
-                play_card(joueuse2, c);
+    }
+
+    for (int tour = 0; tour < NUM_TURNS && !quit_requested; tour++) {
+        display_board(plateau);
+
+        for (int t = 0; t < NUM_TEAMS; t++) {
+            for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+                int first_bet = ask_gamble(players[t][p]);
+                printf("Joueuse %d-%d a parié (puis effacé) : %s\n", t, p, first_bet == 1 ? "Victoire" : "Défaite");
             }
         }
 
-    //Calcul des scores
-    int score1 = sum_played_cards(joueuse1);
-    int score2 =  sum_played_cards(joueuse2);
+        for (int t = 0; t < NUM_TEAMS; t++) {
+            for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+                int second_bet = ask_gamble(players[t][p]);
+                set_slate(players[t][p], second_bet);
+            }
+        }
 
-    //Attribution des points
-    apply_points(b, joueuse1, joueuse2, score1, score2);
+        for (int t = 0; t < NUM_TEAMS; t++) {
+            for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+                player pl = players[t][p];
+                int nb = ask_number_of_played_cards(pl);
+
+                for (int i = 0; i < nb && !quit_requested; i++) {
+                    card chosen = ask_card(pl);
+                    play_card(pl, chosen);
+                    remove_card_from_hand(pl, chosen); // Pour ne pas la rejouer
+                }
+            }
+        }
+
+        int score0 = sum_team_played_cards(plateau, 0);
+        int score1 = sum_team_played_cards(plateau, 1);
+
+        printf("Équipe 0 a joué : %d points\n", score0);
+        printf("Équipe 1 a joué : %d points\n", score1);
+
+        apply_points(plateau, players, score0, score1);
+
+        for (int t = 0; t < NUM_TEAMS; t++) {
+            for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+                collect_played_cards(plateau, players[t][p]);
+            }
+        }
 
     }
 
+    // Fin de partie
+    display_board(plateau);
+    display_end_game(plateau);
 
-    display_end_game(b);
-    free_player(joueuse1);
-    free_player(joueuse2);
-    free_board(b);
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            free_player(players[t][p]);
+        }
+    }
 
-    return 0;
+    free_board(plateau);
+    return EXIT_SUCCESS;
 }
