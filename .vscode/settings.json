@@ -1,5 +1,6 @@
 {
     "files.associations": {
-        "card.h": "c"
+        "card.h": "c",
+        "board.h": "c"
     }
 }
