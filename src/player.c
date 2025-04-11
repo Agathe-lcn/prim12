@@ -18,43 +18,43 @@ int id = 0;             //pour afffecter un indice unique aux joueuses
 
 
 player create_player(){
-    player p = malloc(sizeof(struct splayer));
-    p->nb_cartes_main = 0;
+    player p = malloc(sizeof(struct splayer)); //on crée une nouvelle joueuse
+    p->nb_cartes_main = 0;  //on initialise ses caractéristiques
     p->nb_cartes_table = 0;
     p->id = id;
     p->en_main = malloc(1000*sizeof(card));
     p->table = malloc(1000*sizeof(card));
     p->ardoise = malloc(100*sizeof(char));
-    joueuses[indice] = p; 
-    indice ++;
+    joueuses[indice] = p; // on ajoute la joueuse dans le tableau des joueuses
+    indice ++;  
     id ++;
     return p;
 }
 
 void free_player(player p){
-    free(p->en_main);
+    free(p->en_main);   //on libère la mémoire de chacunes des caractéristiques de la joueuse
     free(p->table);
     free(p->ardoise);
     free(p);
 }
 
 int get_player_id(player p){
-    int id = p->id;
+    int id = p->id; //on récupère l'id de la joueuse
     return id;
 }
 
 player get_player_by_id(int n){
     player p = malloc(sizeof(struct splayer));
     int i=0;
-    while (joueuses[i]->id != n)
+    while (joueuses[i]->id != n)    //on incrémente i jusqu'à ce que l'id de la joueuse i soit égale à n
         i++;
     p = joueuses[i];
     return p;
 }
 
 void add_card_to_hand(player p, card c){
-    p -> en_main[p->nb_cartes_main] = c;
-    p -> nb_cartes_main ++;
+    p -> en_main[p->nb_cartes_main] = c;    //on ajoute la carte dans la main de la joueuse
+    p -> nb_cartes_main ++; //on compte le nombre de cartes de la joueuse
 }
 
 int get_size_of_hand(player p){
@@ -71,8 +71,8 @@ void remove_card_from_hand(player p, card c){
         i++;
     int n = p->nb_cartes_main;
     for (int k=i; k<n - 1; k++)
-        p->en_main[i] = p->en_main[i+1];
-    p->nb_cartes_main --;
+        p->en_main[i] = p->en_main[i+1];    //on recomplète les cases du tableau en_main sans prendre en compte la carte c
+    p->nb_cartes_main --;   //on décrémente le nombre de cartes en main de la joueuse
 }
 
 void play_card(player p, card c){
@@ -94,8 +94,8 @@ void remove_played_card(player p, card c){
         i++;
     int n = p->nb_cartes_table;
     for (int k=i; k<n-1; k++)
-        p->table[i] = p->table[i+1];
-    p->nb_cartes_table --;
+        p->table[i] = p->table[i+1];    //on recomplète les cases du tableau table sans prendre en compte la carte c
+    p->nb_cartes_table --;  //on décrémente le nombre de cartes sur le table
 }
 
 int get_slate(player p){
