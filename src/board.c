@@ -25,7 +25,6 @@ struct Board{
 board create_board(){
     board b = malloc(sizeof(struct Board));
     assert(b!=NULL);
-
     b->cmdc = NULL;
     b->nb_card = 0;
     b->score = NULL;
@@ -64,15 +63,27 @@ void free_board(board b){
 
 void add_team(board b){
     b->nb_team++;
-
     int* n_score = malloc((b->nb_team)*sizeof(int));
     assert(n_score != NULL);
-    for(int i = 0; i<(b->nb_team-1); i++){
-        n_score[i] = b->score[i]; 
+    if(b->score != NULL){
+        for(int i = 0; i<(b->nb_team-1); i++){
+            n_score[i] = b->score[i]; 
+        }
     }
     n_score[b->nb_team-1] = 0;
     free(b->score);
     b->score = n_score;
+
+    int* n_nb_player = malloc(b->nb_team*sizeof(int));
+    assert(n_nb_player != NULL);
+    if(b->nb_team != 1 && b->nb_player != NULL){
+        for(int i = 0; i<b->nb_team-1; i++){
+            n_nb_player[i] = b->nb_player[i];
+        }
+    }
+    n_nb_player[b->nb_team-1] = 0;
+    free(b->nb_player);
+    b->nb_player = n_nb_player;
 
     player** n_t = malloc((b->nb_team)*sizeof(player*));
     assert(n_t != NULL);
