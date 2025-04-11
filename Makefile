@@ -1,5 +1,5 @@
 CC=gcc -Wall -Wextra -std=c99
-OBJ=obj/board.o obj/player.o obj/card.o obj/interface.o obj/main.o
+OBJ=obj/board.o obj/player.o obj/card.o obj/interface.o obj/main.o obj/experience1.o obj/experience2.o
 
 all: prog
 
@@ -13,6 +13,12 @@ obj/interface.o: include/interface.h include/board.h include/player.h include/ca
 	$(CC) -c src/interface.c -o $@
 obj/main.o: include/interface.h include/board.h include/player.h include/card.h src/main.c
 	$(CC) -c src/main.c -o $@
+
+obj/experience1.o: include/interface.h include/board.h include/player.h include/card.h src/experience1.c
+	$(CC) -c src/experience1.c -o $@
+
+obj/experience2.o: include/interface.h include/board.h include/player.h include/card.h src/experience2.c
+	$(CC) -c src/experience2.c -o $@
 
 prog: $(OBJ)
 		$(CC) -o $@ $^
