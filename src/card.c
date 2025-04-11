@@ -8,8 +8,8 @@ struct card{
 };
 
 card cartes[45];     //ensemble des cartes présentes dans le jeu
-int indice = 0;     //pour stocker une carte dans le tableau cartes
-int id = 0;         //pour affecter un indice unique aux cartes
+static int indice = 0;     //pour stocker une carte dans le tableau cartes
+static int id = 0;         //pour affecter un indice unique aux cartes
 
 card create_card(){
     card c = malloc(sizeof(struct card));

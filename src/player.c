@@ -13,8 +13,8 @@ struct splayer{
 };
 
 player joueuses[4];     //pour stocker l'ensemble des joueueses
-int indice = 0;         //pour stocker une joueuse dans le tableau joueuses 
-int id = 0;             //pour afffecter un indice unique aux joueuses
+static int indice = 0;         //pour stocker une joueuse dans le tableau joueuses 
+static int id = 0;             //pour afffecter un indice unique aux joueuses
 
 
 player create_player(){
