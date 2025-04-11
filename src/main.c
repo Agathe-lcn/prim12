@@ -24,11 +24,13 @@ volatile sig_atomic_t quit_requested = 0;
 
 /**
 *\brief permet de liberer la memoire avant un exit */
+board plateau; 
+player players[NUM_TEAMS][PLAYERS_PER_TEAM];
 
 void clean_up() {
     for (int t = 0; t < NUM_TEAMS; t++) {
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            free_player(player[t][p]);
+            free_player(players[t][p]);
         }
     }
     free_board(plateau);
