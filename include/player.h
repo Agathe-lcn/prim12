@@ -108,4 +108,4 @@ int get_slate(player p);
 
 void set_slate(player p, int n);
 
-#endif
+#endif // PLAYER_H
