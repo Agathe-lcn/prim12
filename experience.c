@@ -38,9 +38,9 @@ int partie(int n){
         for (int i = 0; i < NB_EQUIPES; i++) {
             for (int j = 0; j < NB_JOUEUSES_EQUIPE; j++) {
                 if (i == 0 && j == 0) {
-                    set_slate(players[t][p],/*probabiliste*/);  //cette joueuse utilise la méthose probabiliste
+                    set_slate(players[i][j],probabiliste[i][j]);  //cette joueuse utilise la méthose probabiliste
                 } else {
-                    set_slate(players[t][p], /*aggressive*/);   //toutes les autres joueuses utilisent la méthode aggressive
+                    set_slate(players[i][j], aggressive[i][j]);   //toutes les autres joueuses utilisent la méthode aggressive
                 }
                 card c = ask_card(players[i][j]);
                 play_card(players[i][j], c);
