@@ -13,8 +13,8 @@ int id = 0;         //pour affecter un indice unique aux cartes
 
 card create_card(){
     card c = malloc(sizeof(struct card));
-    c->id = id;
-    cartes[indice] = c; 
+    c->id = id; //on associe un indice à la carte
+    cartes[indice] = c; //on ajoute la carte aux tableaux des cartes
     id++;
     indice++;
     return c;
@@ -31,7 +31,7 @@ int get_card_id(card c){
 card get_card_by_id(int id){
     card d  = malloc(sizeof(struct card));
     int i=0;
-    while (cartes[i]->id != id)
+    while (cartes[i]->id != id) //on parcourt le tableau des cartes jusqu'à obtenir une carte qui son id égal à id
         i++;
     d = cartes[i];
     return d;
@@ -42,5 +42,5 @@ int get_value(card c){
 }
 
 void set_value(card c,int value){
-    c-> value = value;
+    c-> value = value;  //on modifie la valeur de la carte
 }
