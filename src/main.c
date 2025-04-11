@@ -11,7 +11,7 @@
 #include "../include/interface.h"
 
 
-#define NUM_PLAYERS_PER_TEAM 2
+#define PLAYERS_PER_TEAM 2
 #define NUM_TEAMS 2
 #define NUM_TURNS 3
 #define INITIAL_CARDS 5
@@ -22,9 +22,16 @@
 
 volatile sig_atomic_t quit_requested = 0;
 
+/**
+*\brief fonction de gestion du signal déclenchant l'arret du jeu
+*\param sig signal recu*/
 void handle_signal (int sig){
     quit_requested = 1;
 }
+
+/**
+*\brief installe le gestionnaire de signal pour capter SIGINT (ctrl c)
+*/
 
 void setup_signal_handler(){
     struct sigaction sa;
@@ -145,8 +152,8 @@ int main() {
             }
         }
 
-        int score0 = sum_team_played_cards(plateau, 0);
-        int score1 = sum_team_played_cards(plateau, 1);
+        int score0 = sum_played_cards(plateau, 0);
+        int score1 = sum_played_cards(plateau, 1);
 
         printf("Équipe 0 a joué : %d points\n", score0);
         printf("Équipe 1 a joué : %d points\n", score1);
