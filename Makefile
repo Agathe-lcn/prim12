@@ -13,6 +13,8 @@ obj/interface.o: include/interface.h include/board.h include/player.h include/ca
 	$(CC) -c src/interface.c -o $@
 obj/main.o: include/interface.h include/board.h include/player.h include/card.h src/main.c
 	$(CC) -c src/main.c -o $@
+obj/probabiliste.o: research_32/experiments/probabiliste.h include/board.h include/player.h include/card.h research_32/experiments/probabiliste.c
+	$(CC) -c research_32/experiments/probabiliste.c -o $@
 
 obj/experience1.o: include/interface.h include/board.h include/player.h include/card.h src/experience1.c
 	$(CC) -c src/experience1.c -o $@
