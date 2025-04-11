@@ -134,7 +134,7 @@ int main(){
         double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
     }
 
-    afficher_resultats(nb_cartes, victoires0, temps_moyen);
+    afficher_resultats(nb_cartes, victoires0, durée);
 
     return EXIT_SUCCESS;
 }

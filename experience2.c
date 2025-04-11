@@ -111,19 +111,18 @@ int partie(int n){
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
 }
 
-void afficher_resultats(int nb_cartes, int victoires, double temps_moyen) {
-    printf("| %-10d | %-15d | %-20.4f | %-15.2f%% |\n", 
-           nb_cartes, 
+void afficher_resultats(int nb_parties, int victoires, double durée) {
+    printf("| %-10d | %-15d | %-20.4f |\n", 
+           nb_parties, 
            victoires, 
-           temps_moyen, 
-           (double)victoires / NB_SIMULATIONS * 100);
+           durée;)
 }
 
 
 int main(){
     srand(time(NULL));  //on initialise le générateur
 
-    for (int nb_parties =; nb_parties <=20; nb_parties++){
+    for (int nb_parties = 3; nb_parties <=20; nb_parties++){
         clock_t debut = clock();    //on enregistre l'heure au début du test
         int victoires0 = 0;
         for (int i=0; i<NB_TOURS; i++){
@@ -133,7 +132,7 @@ int main(){
         double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
     }
 
-    afficher_resultats(nb_cartes, victoires0, temps_moyen);
+    afficher_resultats(nb_parties, victoires0, durée);
 
     return EXIT_SUCCESS;
 }
