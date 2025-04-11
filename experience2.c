@@ -111,6 +111,14 @@ int partie(int n){
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
 }
 
+void afficher_resultats(int nb_cartes, int victoires, double temps_moyen) {
+    printf("| %-10d | %-15d | %-20.4f | %-15.2f%% |\n", 
+           nb_cartes, 
+           victoires, 
+           temps_moyen, 
+           (double)victoires / NB_SIMULATIONS * 100);
+}
+
 
 int main(){
     srand(time(NULL));  //on initialise le générateur
@@ -124,6 +132,8 @@ int main(){
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
         double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
     }
+
+    afficher_resultats(nb_cartes, victoires0, temps_moyen);
 
     return EXIT_SUCCESS;
 }
