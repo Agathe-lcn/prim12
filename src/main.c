@@ -17,28 +17,45 @@
 #define INITIAL_CARDS 5
 
 /**
-*\brief permet d'arreter le jeu si le joueur le souhaite
+*\brief permet d'arreter le jeu si le joueur le souhaite par l'envoi d'un signal
 */
 
 volatile sig_atomic_t quit_requested = 0;
 
 /**
-*\brief fonction de gestion du signal déclenchant l'arret du jeu
-*\param sig signal recu*/
-void handle_signal (int sig){
-    quit_requested = 1;
+*\brief permet de liberer la memoire avant un exit */
+
+void clean_up() {
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            free_player(player[t][p]);
+        }
+    }
+    free_board(plateau);
 }
+
+/**
+*\brief fonction de gestion du signal déclenchant l'arret du jeu
+*\param sig sinal recu*/
+void handle_signal (int sig){
+    clean_up();
+    exit(-1);
+    printf("lance\n");
+}
+
 
 /**
 *\brief installe le gestionnaire de signal pour capter SIGINT (ctrl c)
 */
 
 void setup_signal_handler(){
+    printf("lance1\n");
     struct sigaction sa;
     sa.sa_handler = handle_signal;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     sigaction(SIGINT, &sa, NULL);
+    printf("lance1\n");
 }
 
 /**
@@ -99,7 +116,6 @@ void collect_played_cards(board b, player p) {
 }
 
 
-
 int main() {
     srand(time(NULL)); 
     setup_signal_handler();
@@ -116,7 +132,7 @@ int main() {
             
             for (int i = 0; i < INITIAL_CARDS; i++) {
                 card c = create_card();
-                set_value(c, rand() % 10 + 1);
+                set_value(c, rand() % 3 + 1);
                 add_card_to_hand(players[t][p], c);
             }
         }
@@ -128,16 +144,22 @@ int main() {
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
                 int first_bet = ask_gamble(players[t][p]);
-                printf("Joueuse %d-%d a parié (puis effacé) : %s\n", t, p, first_bet == 1 ? "Victoire" : "Défaite");
+                set_slate(players[t][p], first_bet);
             }
+             
         }
+         
+        display_board(plateau);
 
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
                 int second_bet = ask_gamble(players[t][p]);
                 set_slate(players[t][p], second_bet);
+                 
             }
+             
         }
+         
 
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
@@ -148,9 +170,12 @@ int main() {
                     card chosen = ask_card(pl);
                     play_card(pl, chosen);
                     remove_card_from_hand(pl, chosen); // Pour ne pas la rejouer
+                     
                 }
             }
+             
         }
+         
 
         int score0 = sum_played_cards(plateau, 0);
         int score1 = sum_played_cards(plateau, 1);
