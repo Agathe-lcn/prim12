@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "board.h"
+#include "../include/board.h"
 
 struct Board{
     int nb_team; /** Nombre d'équipes */
@@ -10,7 +10,7 @@ struct Board{
     card* cmdc; /** Cartes mises de côté */
     int* score; /** Score de chaque équipe  */
     int nb_card; /** Nombre de cartes mises de coté*/
-}board;
+};
 
 /**
  * \brief Crée un nouveau plateau de jeu.
@@ -22,7 +22,7 @@ struct Board{
  * \attention La mémoire allouée doit être libérée avec `free_board`.
  */
 
-board create(){
+board create_board(){
     board b = malloc(sizeof(struct Board));
     assert(b!=NULL);
 
@@ -45,18 +45,13 @@ board create(){
 
 void free_board(board b){
     free(b->cmdc);
-    b->cmdc = NULL;
     free(b->score);
-    b->score = NULL;
     free(b->nb_player);
-    b->nb_player = NULL;
     for (int i = 0; i < b->nb_team; i++) {
         free(b->t[i]);
     }
     free(b->t);
-    b->t  = NULL;
     free(b);
-    b= NULL;
 }
 
 /**
@@ -116,7 +111,7 @@ int get_number_of_teams(board b){
  */
 
 int add_player_to_team(board b, int team_id, player p){
-    assert(team_id >= 0 && team_id < nb_team);
+    assert(team_id >= 0 && team_id < b->nb_team);
     //l'index de la joueuse est son index dans le tableau
  
     player* n_team = malloc((b->nb_player[team_id]+1)*sizeof(player));
