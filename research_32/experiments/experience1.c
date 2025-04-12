@@ -1,7 +1,8 @@
-#include "include/board.h"
-#include "include/player.h"
-#include "include/card.h"
-#include "include/interface.h"
+#include "../../src/board.c"
+#include "../../src/player.c"
+#include "../../src/card.c"
+#include "../../src/interface.c"
+#include "probabiliste.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -34,11 +35,8 @@ int sum_played_cards(board b, int team_id){
 *\param p1, p2, b, s1, s2 considere le jeu des joueuses pour donner le point
 */
 void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s0, int s1) {
-    if (s0 == s1) {
-        display_message("Égalité : aucun point distribué.\n");
-        return;
-    }
 
+    if(s0 != s1){
     int winning_team = (s0 > s1) ? 0 : 1;
     int losing_team = 1 - winning_team;
 
@@ -53,12 +51,13 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
         }
     }
 }
+}
 
 
 
 /**
 * \brief simule une partie du jeu
-* \details une joueuse utilise la méthode probabiliste tandis que les 3 autres utilisent la méthode aggressive 
+* \details une joueuse utilise la méthode probabiliste tandis que les 3 autres utilisent la méthode agressive 
 * \param n le nombre de cartes par joueuses
 * \return 1 si l'équipe avec la joueuse qui utilise la méthode probabiliste gagne, 0 sinon */
 
@@ -83,13 +82,10 @@ int partie(int n){
         for (int i = 0; i < NB_EQUIPES; i++) {
             for (int j = 0; j < NB_JOUEUSES_EQUIPE; j++) {
                 if (i == 0 && j == 0) {
-                    set_slate(players[i][j],probabiliste[i][j]);  //cette joueuse utilise la méthose probabiliste
+                    set_slate(players[i][j],probabiliste(players[i][j],plateau));  //cette joueuse utilise la méthose probabiliste
                 } else {
-                    set_slate(players[i][j], aggressive[i][j]);   //toutes les autres joueuses utilisent la méthode aggressive
+                    set_slate(players[i][j], agressive(players[i][j], plateau));   //toutes les autres joueuses utilisent la méthode agressive
                 }
-                card c = ask_card(players[i][j]);
-                play_card(players[i][j], c);
-                remove_card_from_hand(players[i][j], c);
             }
         }
     }
@@ -106,6 +102,16 @@ int partie(int n){
             free_player(players[i][j]);
         }
     }
+    for (int i = 0; i < NB_EQUIPES; i++) {
+        for (int j = 0; j < NB_JOUEUSES_EQUIPE; j++) {
+            for (int k = 0; k < n; k++) {
+                card c = get_card_in_hand(players[i][j], k);
+                if (c != NULL){
+                    free_card(c);
+                }
+            }
+        }
+    }
     free_board(plateau);
 
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
@@ -113,11 +119,10 @@ int partie(int n){
 
 
 void afficher_resultats(int nb_cartes, int victoires, double temps_moyen) {
-    printf("| %-10d | %-15d | %-20.4f | %-15.2f%% |\n", 
+    printf("| %-10d | %-15d | %-20.4f |\n", 
            nb_cartes, 
            victoires, 
-           temps_moyen, 
-           (double)victoires / NB_SIMULATIONS * 100);
+           temps_moyen);
 }
 
 
@@ -132,9 +137,8 @@ int main(){
         }
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
         double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
+        afficher_resultats(nb_cartes, victoires0, durée);
     }
-
-    afficher_resultats(nb_cartes, victoires0, durée);
 
     return EXIT_SUCCESS;
 }

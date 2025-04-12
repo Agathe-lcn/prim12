@@ -1,7 +1,8 @@
-#include "include/board.h"
-#include "include/player.h"
-#include "include/card.h"
-#include "include/interface.h"
+#include "../../include/board.h"
+#include "../../include/player.h"
+#include "../../include/card.h"
+#include "../../include/interface.h"
+#include "probabiliste.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -58,7 +59,7 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
 
 /**
 * \brief simule une partie du jeu
-* \details une joueuse utilise la méthode probabiliste tandis que les 3 autres utilisent la méthode aggressive 
+* \details une joueuse utilise la méthode probabiliste tandis que les 3 autres utilisent la méthode agressive 
 * \param n le nombre de tours par partie
 * \return 1 si l'équipe avec la joueuse qui utilise la méthode probabiliste gagne, 0 sinon */
 
@@ -83,9 +84,9 @@ int partie(int n){
         for (int i = 0; i < NB_EQUIPES; i++) {
             for (int j = 0; j < NB_JOUEUSES_EQUIPE; j++) {
                 if (i == 0 && j == 0) {
-                    set_slate(players[i][j],probabiliste[i][j]);  //cette joueuse utilise la méthose probabiliste
+                    set_slate(players[i][j],probabiliste(players[i][j],plateau));  //cette joueuse utilise la méthose probabiliste
                 } else {
-                    set_slate(players[i][j], aggressive[i][j]);   //toutes les autres joueuses utilisent la méthode aggressive
+                    set_slate(players[i][j], agressive(players[i][j],plateau));   //toutes les autres joueuses utilisent la méthode agressive
                 }
                 card c = ask_card(players[i][j]);
                 play_card(players[i][j], c);
@@ -130,9 +131,9 @@ int main(){
         }
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
         double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
-    }
 
-    afficher_resultats(nb_parties, victoires0, durée);
+        afficher_resultats(nb_parties, victoires0, durée);
+    }
 
     return EXIT_SUCCESS;
 }

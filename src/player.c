@@ -31,11 +31,36 @@ player create_player(){
     return p;
 }
 
-void free_player(player p){
-    free(p->en_main);   //on libère la mémoire de chacunes des caractéristiques de la joueuse
-    free(p->table);
-    free(p->ardoise);
-    free(p);
+void free_player(player p) {
+    if (p == NULL) {
+        return;  // on vérifie si le pointeur est NULL
+    }
+
+    // on libère les cartes individuelles dans en_main
+    if (p->en_main != NULL) {
+        for (int i = 0; i < p->nb_cartes_main; i++) {
+            if (p->en_main[i] != NULL) {
+                free(p->en_main[i]);  // on libère chaque carte
+            }
+        }
+        free(p->en_main);  // on libère le tableau de pointeurs
+    }
+
+    // on libère les cartes individuelles dans table
+    if (p->table != NULL) {
+        for (int i = 0; i < p->nb_cartes_table; i++) {
+            if (p->table[i] != NULL) {
+                free(p->table[i]);  // on libère chaque carte
+            }
+        }
+        free(p->table);  // on libère le tableau de pointeurs
+    }
+
+    if (p->ardoise != NULL) {
+        free(p->ardoise);  // on libère l'ardoise
+    }
+
+    free(p);  // on libère la structure joueur
 }
 
 int get_player_id(player p){
