@@ -1,5 +1,5 @@
 CC=gcc -Wall -Wextra -std=c99
-OBJ=obj/board.o obj/player.o obj/card.o obj/interface.o obj/main.o obj/experience1.o obj/experience2.o
+OBJ=obj/board.o obj/player.o obj/card.o obj/interface.o obj/main.o obj/probabiliste.o obj/experience1.o obj/experience2.o
 
 all: prog
 
