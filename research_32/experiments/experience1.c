@@ -102,16 +102,6 @@ int partie(int n){
             free_player(players[i][j]);
         }
     }
-    for (int i = 0; i < NB_EQUIPES; i++) {
-        for (int j = 0; j < NB_JOUEUSES_EQUIPE; j++) {
-            for (int k = 0; k < n; k++) {
-                card c = get_card_in_hand(players[i][j], k);
-                if (c != NULL){
-                    free_card(c);
-                }
-            }
-        }
-    }
     free_board(plateau);
 
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
