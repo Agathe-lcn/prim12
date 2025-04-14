@@ -44,3 +44,8 @@ int get_value(card c){
 void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
 }
+
+void reset_card_state() {
+    indice2 = 0;
+    id2 = 0;
+}
