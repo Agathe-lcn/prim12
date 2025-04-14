@@ -51,6 +51,18 @@ void free_player(player p) {
         free(p->ardoise);
     }
 
+    for (int i = 0; i < indice; i++) {
+        if (joueuses[i] == p) {
+            // Décaler les suivantes
+            for (int j = i; j < indice - 1; j++) {
+                joueuses[j] = joueuses[j + 1];
+            }
+            joueuses[indice - 1] = NULL;
+            indice--;
+            break;
+        }
+    }
+
     free(p);
 
     indice --;
