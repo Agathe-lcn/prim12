@@ -25,9 +25,9 @@ card create_card(){
 }
 
 void free_card(card c){
-    if (c != NULL){
-        free(c); //on libère la carte
-    }
+    free(c);
+    indice --;
+    id --;
 }
 
 int get_card_id(card c){
@@ -49,9 +49,4 @@ int get_value(card c){
 
 void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
-}
-
-void reset_card_state() {
-    indice2 = 0;
-    id2 = 0;
 }
