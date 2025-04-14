@@ -52,6 +52,9 @@ void free_player(player p) {
     }
 
     free(p);
+
+    indice --;
+    id --;
 }
 
 int get_player_id(player p){
@@ -136,5 +139,4 @@ void set_slate(player p, int n){
 void reset_player_state() {
     indice = 0;
     id = 0;
->>>>>>>>> Temporary merge branch 2
 }
