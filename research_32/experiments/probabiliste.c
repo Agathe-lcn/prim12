@@ -1,147 +1,299 @@
-#include "probabiliste.h"
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include "../../include/board.h"
+#include "../../include/player.h"
+#include "../../include/card.h"
 
 /**
- * \brief Calcule la valeur moyenne des cartes jouées par une équipe.
+ * \brief Calcule la valeur moyenne des cartes jouées et mises de côté.
  * \param b Le plateau de jeu.
- * \param team_id L'identifiant de l'équipe.
- * \return La valeur moyenne des cartes jouées par l'équipe.
+ * \param current_player_id ID du joueur qui fait le calcul.
+ * \return La valeur moyenne des cartes observables.
  */
-static float calculate_average_played_cards(board b, int team_id) {
-    int total_value = 0; // Somme des valeurs des cartes jouées
-    int total_cards = 0; // Nombre total de cartes jouées
-
-    // Récupère le nombre de joueuses dans l'équipe
-    int num_players = get_number_of_players_in_team(b, team_id);
-    for (int i = 0; i < num_players; i++) {
-        // Récupère la joueuse de l'équipe
-        player p = get_player(b, team_id, i);
-
-        // Récupère le nombre de cartes jouées par cette joueuse
-        int num_played_cards = get_number_of_played_cards(p);
-        for (int j = 0; j < num_played_cards; j++) {
-            // Récupère chaque carte jouée et ajoute sa valeur au total
-            card c = get_played_card(p, j);
-            total_value += get_value(c);
-            total_cards++;
+static float calculate_average_value(board b, int current_player_id) {
+    int total_value = 0;
+    int card_count = 0;
+    int current_team = -1;
+    
+    // Trouver l'équipe du joueur actuel
+    int num_teams = get_number_of_teams(b);
+    for (int t = 0; t < num_teams && current_team == -1; t++) {
+        int num_players = get_number_of_players_in_team(b, t);
+        for (int p = 0; p < num_players; p++) {
+            player pl = get_player(b, t, p);
+            if (get_player_id(pl) == current_player_id) {
+                current_team = t;
+                break;
+            }
         }
     }
-
-    // Retourne la moyenne des valeurs des cartes jouées, ou 0.0 si aucune carte n'a été jouée
-    return total_cards > 0 ? (float)total_value / total_cards : 0.0f;
+    
+    // Compter les cartes mises de côté
+    int out_cards = get_number_of_out_of_game_cards(b);
+    for (int i = 0; i < out_cards; i++) {
+        card c = get_out_of_game_card(b, i);
+        total_value += get_value(c);
+        card_count++;
+    }
+    
+    // Compter les cartes jouées par tous les joueurs
+    for (int t = 0; t < num_teams; t++) {
+        int num_players = get_number_of_players_in_team(b, t);
+        for (int p = 0; p < num_players; p++) {
+            player pl = get_player(b, t, p);
+            
+            // Ne pas compter les cartes du joueur actuel
+            if (get_player_id(pl) == current_player_id) {
+                continue;
+            }
+            
+            int played_cards = get_number_of_played_cards(pl);
+            for (int c = 0; c < played_cards; c++) {
+                card played_card = get_played_card(pl, c);
+                total_value += get_value(played_card);
+                card_count++;
+            }
+        }
+    }
+    
+    // S'il n'y a pas de cartes, utiliser une valeur par défaut (moyenne des valeurs possibles)
+    return (card_count > 0) ? ((float)total_value / card_count) : 3.0f;
 }
 
 /**
- * \brief Implémente une stratégie probabiliste pour parier et jouer des cartes.
- * \param p La joueuse qui effectue le pari et joue les cartes.
- * \param b Le plateau de jeu contenant les informations sur les équipes et les cartes mises de côté.
- * \return Un entier représentant le pari de la joueuse (0 pour Défaite, 1 pour Victoire).
+ * \brief Trouve l'indice de la carte avec la plus grande valeur dans la main.
+ * \param p Le joueur dont on examine la main.
+ * \return L'indice de la carte avec la plus grande valeur.
  */
-int probabiliste(player p, board b) {
-    // Détermine l'équipe de la joueuse et l'équipe adverse
-    int team_id = get_player_id(p) % 2;
-    int opponent_team_id = 1 - team_id;
-
-    // Calcule la moyenne des cartes jouées par le partenaire et les adversaires
-    float partner_average = calculate_average_played_cards(b, team_id);
-    float opponent_average = calculate_average_played_cards(b, opponent_team_id);
-    float M = (partner_average + opponent_average) / 2; // Moyenne globale
-
-    // Récupère les cartes en main de la joueuse
+static int find_highest_card_index(player p) {
     int hand_size = get_size_of_hand(p);
-    int best_value = 0; // Meilleure carte
-    int second_best_value = 0; // Deuxième meilleure carte
-
-    // Trouve les deux meilleures cartes dans la main de la joueuse
-    for (int i = 0; i < hand_size; i++) {
-        int value = get_value(get_card_in_hand(p, i));
-        if (value > best_value) {
-            second_best_value = best_value;
-            best_value = value;
-        } else if (value > second_best_value) {
-            second_best_value = value;
+    if (hand_size == 0) return -1;
+    
+    int highest_index = 0;
+    int highest_value = get_value(get_card_in_hand(p, 0));
+    
+    for (int i = 1; i < hand_size; i++) {
+        int current_value = get_value(get_card_in_hand(p, i));
+        if (current_value > highest_value) {
+            highest_value = current_value;
+            highest_index = i;
         }
     }
+    
+    return highest_index;
+}
 
-    // Décide du pari en fonction de la somme des deux meilleures cartes
-    if (best_value + second_best_value > M) {
-        set_slate(p, 1); // Pari Victoire
-        play_card(p, get_card_in_hand(p, best_value)); // Joue la meilleure carte
-        play_card(p, get_card_in_hand(p, second_best_value)); // Joue la deuxième meilleure carte
+/**
+ * \brief Trouve l'indice de la carte avec la plus petite valeur dans la main.
+ * \param p Le joueur dont on examine la main.
+ * \return L'indice de la carte avec la plus petite valeur.
+ */
+static int find_lowest_card_index(player p) {
+    int hand_size = get_size_of_hand(p);
+    if (hand_size == 0) return -1;
+    
+    int lowest_index = 0;
+    int lowest_value = get_value(get_card_in_hand(p, 0));
+    
+    for (int i = 1; i < hand_size; i++) {
+        int current_value = get_value(get_card_in_hand(p, i));
+        if (current_value < lowest_value) {
+            lowest_value = current_value;
+            lowest_index = i;
+        }
+    }
+    
+    return lowest_index;
+}
+
+/**
+ * \brief Trouve les indices des deux meilleures cartes dans la main.
+ * \param p Le joueur dont on examine la main.
+ * \param first_index Pointeur pour stocker l'indice de la meilleure carte.
+ * \param second_index Pointeur pour stocker l'indice de la deuxième meilleure carte.
+ * \return true si deux cartes ont été trouvées, false sinon.
+ */
+static bool find_two_best_cards(player p, int *first_index, int *second_index) {
+    int hand_size = get_size_of_hand(p);
+    if (hand_size < 2) return false;
+    
+    *first_index = 0;
+    *second_index = 1;
+    
+    int first_value = get_value(get_card_in_hand(p, *first_index));
+    int second_value = get_value(get_card_in_hand(p, *second_index));
+    
+    // Ensure first is higher than second
+    if (first_value < second_value) {
+        int temp = *first_index;
+        *first_index = *second_index;
+        *second_index = temp;
+        
+        int temp_val = first_value;
+        first_value = second_value;
+        second_value = temp_val;
+    }
+    
+    // Find the two highest cards
+    for (int i = 2; i < hand_size; i++) {
+        int current_value = get_value(get_card_in_hand(p, i));
+        
+        if (current_value > first_value) {
+            *second_index = *first_index;
+            second_value = first_value;
+            *first_index = i;
+            first_value = current_value;
+        } else if (current_value > second_value) {
+            *second_index = i;
+            second_value = current_value;
+        }
+    }
+    
+    return true;
+}
+
+/**
+ * \brief Stratégie probabiliste pour prendre une décision de jeu.
+ * 
+ * Calcule la valeur moyenne des cartes visibles (jouées et mises de côté),
+ * puis compare cette moyenne aux cartes dans la main du joueur pour décider
+ * d'un pari et des cartes à jouer.
+ *
+ * \param p Le joueur qui doit prendre une décision.
+ * \param b Le plateau de jeu actuel.
+ * \return Le pari fait (0 pour Défaite, 1 pour Victoire).
+ */
+int probabiliste(player p, board b) {
+    int player_id = get_player_id(p);
+    float avg_value = calculate_average_value(b, player_id);
+    int hand_size = get_size_of_hand(p);
+    
+    // Si pas de cartes en main, parier Défaite par défaut
+    if (hand_size == 0) {
+        set_slate(p, 0);
+        return 0;
+    }
+    
+    // Vérifier si on peut dépasser la moyenne avec une ou deux cartes
+    if (hand_size >= 2) {
+        int first_index, second_index;
+        if (find_two_best_cards(p, &first_index, &second_index)) {
+            int first_value = get_value(get_card_in_hand(p, first_index));
+            int second_value = get_value(get_card_in_hand(p, second_index));
+            
+            // Si la somme des deux meilleures cartes dépasse deux fois la moyenne
+            if (first_value + second_value > 2 * avg_value) {
+                // Parier Victoire
+                set_slate(p, 1);
+                
+                // Jouer les deux meilleures cartes
+                card best_card = get_card_in_hand(p, first_index);
+                play_card(p, best_card);
+                remove_card_from_hand(p, best_card);
+                
+                // L'index de la seconde meilleure carte a pu changer
+                int new_best_index = find_highest_card_index(p);
+                if (new_best_index != -1) {
+                    card second_best = get_card_in_hand(p, new_best_index);
+                    play_card(p, second_best);
+                    remove_card_from_hand(p, second_best);
+                }
+                
+                return 1;
+            }
+        }
+    }
+    
+    // Vérifier si la meilleure carte dépasse la moyenne
+    int best_index = find_highest_card_index(p);
+    int best_value = get_value(get_card_in_hand(p, best_index));
+    
+    if (best_value > avg_value) {
+        // Parier Victoire et jouer la meilleure carte
+        set_slate(p, 1);
+        card best_card = get_card_in_hand(p, best_index);
+        play_card(p, best_card);
+        remove_card_from_hand(p, best_card);
         return 1;
     } else {
-        set_slate(p, 0); // Pari Défaite
-        play_card(p, get_card_in_hand(p, 0)); // Joue la plus petite carte
+        // Parier Défaite et jouer la plus petite carte
+        set_slate(p, 0);
+        int lowest_index = find_lowest_card_index(p);
+        card lowest_card = get_card_in_hand(p, lowest_index);
+        play_card(p, lowest_card);
+        remove_card_from_hand(p, lowest_card);
         return 0;
     }
 }
 
 /**
- * \brief Implémente une stratégie agressive pour parier et jouer des cartes.
- * \param p La joueuse qui effectue le pari et joue les cartes.
- * \param b Le plateau de jeu contenant les informations sur les équipes et les cartes mises de côté.
- * \return Un entier représentant le pari de la joueuse (0 pour Défaite, 1 pour Victoire).
+ * \brief Stratégie agressive pour prendre une décision de jeu.
+ * 
+ * Regarde la plus petite (A) et la plus grande (B) carte en main.
+ * Parie Victoire si A - 1 ≥ 5 - B, sinon parie Défaite.
+ * Si Victoire, joue les deux plus grandes cartes (ou une si une seule reste).
+ * Si Défaite, joue la plus petite carte.
+ * 
+ * \param p Le joueur qui doit prendre une décision.
+ * \param b Le plateau de jeu actuel.
+ * \return Le pari fait (0 pour Défaite, 1 pour Victoire).
  */
 int agressive(player p, board b) {
-    (void)b; // Marque le paramètre comme inutilisé pour éviter l'avertissement
     int hand_size = get_size_of_hand(p);
-
+    
+    // Si pas de cartes en main, parier Défaite par défaut
     if (hand_size == 0) {
-        return 0; // Aucun pari possible si la main est vide
+        set_slate(p, 0);
+        return 0;
     }
-
+    
     // Trouver la plus petite et la plus grande carte
-    int smallest_value = get_value(get_card_in_hand(p, 0));
-    int largest_value = smallest_value;
-
-    for (int i = 1; i < hand_size; i++) {
-        int value = get_value(get_card_in_hand(p, i));
-        if (value < smallest_value) {
-            smallest_value = value;
-        }
-        if (value > largest_value) {
-            largest_value = value;
-        }
-    }
-
-    // Calculer le pari
-    if (smallest_value - 1 >= 5 - largest_value) {
-        set_slate(p, 1); // Pari Victoire
-
-        // Jouer les deux plus grandes cartes si possible
+    int lowest_index = find_lowest_card_index(p);
+    int highest_index = find_highest_card_index(p);
+    
+    int A = get_value(get_card_in_hand(p, lowest_index));  // Plus petite valeur
+    int B = get_value(get_card_in_hand(p, highest_index)); // Plus grande valeur
+    
+    // Décider du pari selon la formule A - 1 ≥ 5 - B
+    if (A - 1 >= 5 - B) {
+        // Parier Victoire
+        set_slate(p, 1);
+        
         if (hand_size >= 2) {
-            int first_largest_index = -1;
-            int second_largest_index = -1;
-
-            // Trouver les indices des deux plus grandes cartes
-            for (int i = 0; i < hand_size; i++) {
-                int value = get_value(get_card_in_hand(p, i));
-                if (first_largest_index == -1 || value > get_value(get_card_in_hand(p, first_largest_index))) {
-                    second_largest_index = first_largest_index;
-                    first_largest_index = i;
-                } else if (second_largest_index == -1 || value > get_value(get_card_in_hand(p, second_largest_index))) {
-                    second_largest_index = i;
+            // Jouer les deux meilleures cartes
+            int first_index, second_index;
+            if (find_two_best_cards(p, &first_index, &second_index)) {
+                // Jouer la meilleure carte
+                card best_card = get_card_in_hand(p, first_index);
+                play_card(p, best_card);
+                remove_card_from_hand(p, best_card);
+                
+                // L'index de la seconde meilleure carte a pu changer
+                int new_best_index = find_highest_card_index(p);
+                if (new_best_index != -1) {
+                    card second_best = get_card_in_hand(p, new_best_index);
+                    play_card(p, second_best);
+                    remove_card_from_hand(p, second_best);
                 }
             }
-
-            play_card(p, get_card_in_hand(p, first_largest_index));
-            play_card(p, get_card_in_hand(p, second_largest_index));
         } else {
-            // Jouer la seule carte restante
-            play_card(p, get_card_in_hand(p, 0));
+            // Jouer la seule carte disponible
+            card only_card = get_card_in_hand(p, 0);
+            play_card(p, only_card);
+            remove_card_from_hand(p, only_card);
         }
+        
+        return 1;
     } else {
-        set_slate(p, 0); // Pari Défaite
-
+        // Parier Défaite
+        set_slate(p, 0);
+        
         // Jouer la plus petite carte
-        for (int i = 0; i < hand_size; i++) {
-            if (get_value(get_card_in_hand(p, i)) == smallest_value) {
-                play_card(p, get_card_in_hand(p, i));
-                break;
-            }
-        }
+        card lowest_card = get_card_in_hand(p, lowest_index);
+        play_card(p, lowest_card);
+        remove_card_from_hand(p, lowest_card);
+        
+        return 0;
     }
-
-    return get_slate(p);
 }
