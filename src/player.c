@@ -132,17 +132,4 @@ int get_slate(player p){
 void set_slate(player p, int n){
     // Ne pas libérer l'ardoise si elle pointe vers une chaîne littérale
     p->ardoise = (n == 1) ? "Victoire" : "Défaite";
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
-
-void reset_player_state() {
-    indice = 0;
-    id = 0;
-}
->>>>>>> lot_b
-=======
-}
->>>>>>> lot_b
