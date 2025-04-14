@@ -53,7 +53,34 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
 }
 }
 
+/**
+ * \brief libère toutes les cartes de la main d'une joueuse
+ * \param p la joueuse dont on veut libérer les cartes
+ * \details cette fonction libère toutes les cartes de la main d'une joueuse en les retirant de sa main et en les libérant
+ */
 
+void free_all_cards(player p){
+    while (p ->nb_cartes_main > 0){
+        card c = get_card_in_hand(p, 0); //on libère les cartes de la main de chaque joueuse
+        remove_card_from_hand(p, c); //on les enlève de la main
+        free_card(c);
+    }
+}
+
+
+/**
+ * \brief libère toutes les cartes jouées par une joueuse
+ * \param p la joueuse dont on veut libérer les cartes
+ * \details cette fonction libère toutes les cartes jouées par une joueuse en les retirant de sa main et en les libérant
+ */
+
+void free_all_card(player p){
+    while (p ->nb_cartes_table > 0){
+        card c = get_played_card(p, 0); //on libère les cartes jouées par chaque joueuse
+        remove_played_card(p, c); //on les enlève de la main
+        free_card(c);
+    }
+}
 
 /**
 * \brief simule une partie du jeu
@@ -99,7 +126,9 @@ int partie(int n){
 
     for (int i = 0; i<NB_EQUIPES; i++){
         for (int j=0; j<NB_JOUEUSES_EQUIPE; j++){
-            free_player(players[i][j]);
+            free_all_cards(players[i][j]); //on libère toutes les cartes de la main de chaque joueuse
+            free_all_card(players[i][j]); //on libère toutes les cartes jouées par chaque joueuse
+            free_player(players[i][j]); //on libère chaque joueuse
         }
     }
     free_board(plateau);
