@@ -104,6 +104,9 @@ int partie(int n){
     }
     free_board(plateau);
 
+    reset_player_state();
+    reset_card_state(); 
+
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
 }
 
