@@ -26,6 +26,13 @@ card create_card(){
 
 void free_card(card c){
     free(c);
+    indice --;
+    id --;
+=========
+    if (c != NULL){
+        free(c); //on libère la carte
+    }
+>>>>>>>>> Temporary merge branch 2
 }
 
 int get_card_id(card c){
