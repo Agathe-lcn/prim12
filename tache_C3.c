@@ -2,7 +2,14 @@
 #include<time.h>
 #include<stdio.h>
 
-//fonction qui distribue deux cartes de manière aléatoire à partir de la pioche
+/**
+ * @brief distribue 2 cartes de manière aléatoire à partir d'une pioche
+ * @details cette fonction tire 2 cartes de la pioche de manière aléatoire sans répétition, et retourne un tableau contenant ces 2 cartes
+ * @param pioche un tableau d'entiers représentant les cartes disponibles dans la pioche
+ * @param s la taille de la pioche
+ * @return un tableau d'entiers de taille 2 contenant les 2 cartes tirées
+ */
+
 int* distrib(int *pioche, int s){
 
     //on tire aléatoirement et uniformément l'indice de la première carte
@@ -36,7 +43,12 @@ int* distrib(int *pioche, int s){
 }
 
 
-//fonction qui génère la main de J1
+/**
+ * @brief génère la main de J1 
+ * @details cette fonction initialise une pioche de 6 cartes, tire deux cartes aléatoires, et retourne la main de J1 triée dans l'ordre croissant
+ * @return un tableau d'entiers de taille 2 contenant les 2 cartes tirées et triées
+ */
+
 int* main_J1(){
 
     //on initialise la pioche
@@ -62,7 +74,15 @@ int* main_J1(){
 }
 
 
-//fonction qui calcule la probabilité approximative que la main soit composée des cartes i et j (à partir de n distributions indépendantes)
+/** 
+ * @brief calcule la probabilité approximative d'obtenir une main (i,j) en tirant n mains
+ * @details cette fonction simule n tirages de mains, et calcule la probabilité que la main tirée soit exactement égale à (i,j)
+ * @param i la première carte de la main
+ * @param j la deuxième carte de la main
+ * @param n le nombre de tirages
+ * @return la probabilité approximative d'obtenir la main (i,j)
+ */
+
 double P_approx_1_main(int i, int j, int n){
 
     int nb = 0; //compteur pour les occurences de la main (i,j)
@@ -78,7 +98,13 @@ double P_approx_1_main(int i, int j, int n){
 }
 
 
-//fonction qui calcule la probabilité approximative pour toutes les combinaisons de cartes
+/**
+ * @brief calcule la probabilité approximative pour toutes les combinaisons de cartes possibles
+ * @details cette fonction simule n tirages de cartes, et calcule la probabilité pour toutes les combinaisons possibles de cartes
+ * @param n le nombre de tirages
+ * @return un tableau 3x3 contenant les probabilités approximatives pour chaque combinaison de cartes
+ */
+
 double** P_approx_1(int n){
 
     double** approx = malloc(3 * sizeof(double*));  //on alloue un tableau 3x3 pour stocker les résultats
@@ -101,13 +127,19 @@ double** P_approx_1(int n){
     return approx;
 }
 
+/**
+ * @brief fonction principale du programme
+ * @details cette fonction initialise le générateur de nombres aléatoires, appelle la fonction P_approx_1, et affiche les résultats
+ * @return 0 pour indiquer que le programme s'est terminé avec succès
+ */
+
 int main(){
     //on initialise le générateur
     srand(time(NULL));
 
-    double** approx = P_approx_1_bis(1000); //on caclcule la probabilité approximative pour 1000 tirages
+    double** approx = P_approx_1(1000); //on caclcule la probabilité approximative pour 1000 tirages
     //on affiche les résultats
     printf("%lf, %lf, %lf, %lf, %lf, %lf \n", approx[0][0], approx[0][1], approx[0][2], approx[1][1], approx[1][2], approx[2][2]);
-    
+
     return 0;
 }
