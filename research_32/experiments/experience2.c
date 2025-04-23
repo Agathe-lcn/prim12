@@ -1,8 +1,8 @@
-#include "../../include/board.h"
-#include "../../include/player.h"
-#include "../../include/card.h"
-#include "../../include/interface.h"
-#include "probabiliste.h"
+#include "../../src/board.c"
+#include "../../src/player.c"
+#include "../../src/card.c"
+#include "../../src/interface.c"
+#include "probabiliste.c"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -35,11 +35,8 @@ int sum_played_cards(board b, int team_id){
 *\param p1, p2, b, s1, s2 considere le jeu des joueuses pour donner le point
 */
 void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s0, int s1) {
-    if (s0 == s1) {
-        display_message("Égalité : aucun point distribué.\n");
-        return;
-    }
 
+    if(s0 != s1){
     int winning_team = (s0 > s1) ? 0 : 1;
     int losing_team = 1 - winning_team;
 
@@ -54,7 +51,36 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
         }
     }
 }
+}
 
+/**
+ * \brief libère toutes les cartes de la main d'une joueuse
+ * \param p la joueuse dont on veut libérer les cartes
+ * \details cette fonction libère toutes les cartes de la main d'une joueuse en les retirant de sa main et en les libérant
+ */
+
+ void free_all_cards(player p){
+    while (p ->nb_cartes_main > 0){
+        card c = get_card_in_hand(p, 0); //on libère les cartes de la main de chaque joueuse
+        remove_card_from_hand(p, c); //on les enlève de la main
+        free_card(c);
+    }
+}
+
+
+/**
+ * \brief libère toutes les cartes jouées par une joueuse
+ * \param p la joueuse dont on veut libérer les cartes
+ * \details cette fonction libère toutes les cartes jouées par une joueuse en les retirant de sa main et en les libérant
+ */
+
+ void free_all_card(player p){
+    while (p ->nb_cartes_table > 0){
+        card c = get_played_card(p, 0); //on libère les cartes jouées par chaque joueuse
+        remove_played_card(p, c); //on les enlève de la main
+        free_card(c);
+    }
+}
 
 
 /**
@@ -88,9 +114,6 @@ int partie(int n){
                 } else {
                     set_slate(players[i][j], agressive(players[i][j],plateau));   //toutes les autres joueuses utilisent la méthode agressive
                 }
-                card c = ask_card(players[i][j]);
-                play_card(players[i][j], c);
-                remove_card_from_hand(players[i][j], c);
             }
         }
     }
@@ -104,7 +127,9 @@ int partie(int n){
 
     for (int i = 0; i<NB_EQUIPES; i++){
         for (int j=0; j<NB_JOUEUSES_EQUIPE; j++){
-            free_player(players[i][j]);
+            free_all_cards(players[i][j]); //on libère toutes les cartes de la main de chaque joueuse
+            free_all_card(players[i][j]); //on libère toutes les cartes jouées par chaque joueuse
+            free_player(players[i][j]); //on libère chaque joueuse
         }
     }
     free_board(plateau);
@@ -112,11 +137,11 @@ int partie(int n){
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
 }
 
-void afficher_resultats(int nb_parties, int victoires, double durée) {
+void afficher_resultats(int nb_parties, int victoires, double duree) {
     printf("| %-10d | %-15d | %-20.4f |\n", 
            nb_parties, 
            victoires, 
-           durée;)
+           duree);
 }
 
 
@@ -126,13 +151,13 @@ int main(){
     for (int nb_parties = 3; nb_parties <=20; nb_parties++){
         clock_t debut = clock();    //on enregistre l'heure au début du test
         int victoires0 = 0;
-        for (int i=0; i<NB_TOURS; i++){
+        for (int i=0; i<nb_parties; i++){
             victoires0 += partie(nb_parties); //on compte le nombre de victoires de l'équipe avec la joueuse qui a utilisé la méthode probabiliste
         }
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
-        double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
+        double duree = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
 
-        afficher_resultats(nb_parties, victoires0, durée);
+        afficher_resultats(nb_parties, victoires0, duree);
     }
 
     return EXIT_SUCCESS;

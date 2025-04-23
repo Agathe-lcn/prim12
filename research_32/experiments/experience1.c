@@ -137,11 +137,11 @@ int partie(int n){
 }
 
 
-void afficher_resultats(int nb_cartes, int victoires, double temps_moyen) {
+void afficher_resultats(int nb_cartes, int victoires, double duree) {
     printf("| %-10d | %-15d | %-20.4f |\n", 
            nb_cartes, 
            victoires, 
-           temps_moyen);
+           duree);
 }
 
 
@@ -155,8 +155,8 @@ int main(){
             victoires0 += partie(nb_cartes); //on compte le nombre de victoires de l'équipe avec la joueuse qui a utilisé la méthode probabiliste
         }
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
-        double durée = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
-        afficher_resultats(nb_cartes, victoires0, durée);
+        double duree = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
+        afficher_resultats(nb_cartes, victoires0, duree);
     }
 
     return EXIT_SUCCESS;
