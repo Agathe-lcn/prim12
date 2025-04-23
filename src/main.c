@@ -24,23 +24,64 @@ volatile sig_atomic_t quit_requested = 0;
 
 /**
 *\brief permet de liberer la memoire avant un exit */
+board plateau = NULL; 
+player players[NUM_TEAMS][PLAYERS_PER_TEAM] = {{NULL}};
 
 void clean_up() {
-    for (int t = 0; t < NUM_TEAMS; t++) {
-        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            free_player(player[t][p]);
+    // D'abord nettoyer les cartes mises de côté dans le plateau
+    if (plateau != NULL) {
+        // Libérer les cartes mises de côté
+        int num_cards = get_number_of_out_of_game_cards(plateau);
+        
+        // Création d'un tableau temporaire pour stocker les cartes à libérer
+        card* cards_to_free = NULL;
+        if (num_cards > 0) {
+            cards_to_free = malloc(num_cards * sizeof(card));
+            
+            // Récupérer toutes les cartes à libérer
+            for (int i = 0; i < num_cards; i++) {
+                cards_to_free[i] = get_out_of_game_card(plateau, i);
+            }
+            
+            // Vider d'abord les cartes du plateau
+            for (int i = num_cards - 1; i >= 0; i--) {
+                remove_out_of_game_card(plateau, cards_to_free[i]);
+            }
+            
+            // Ensuite les libérer
+            for (int i = 0; i < num_cards; i++) {
+                if (cards_to_free[i] != NULL) {
+                    free_card(cards_to_free[i]);
+                }
+            }
+            
+            free(cards_to_free);
         }
     }
-    free_board(plateau);
+    
+    // Ensuite libérer les joueurs
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            if (players[t][p] != NULL) {
+                free_player(players[t][p]);
+                players[t][p] = NULL;
+            }
+        }
+    }
+    
+    // Enfin libérer le plateau
+    if (plateau != NULL) {
+        free_board(plateau);
+        plateau = NULL;
+    }
 }
-
 /**
 *\brief fonction de gestion du signal déclenchant l'arret du jeu
 *\param sig sinal recu*/
-void handle_signal (int sig){
+void handle_signal(int sig) {
     clean_up();
     exit(-1);
-    printf("lance\n");
+    // Supprimer le printf ici qui ne sera jamais exécuté
 }
 
 
@@ -66,12 +107,16 @@ void setup_signal_handler(){
 int sum_played_cards(board b, int team_id){
     int sum = 0;
     int nb_players = get_number_of_players_in_team(b, team_id);
-    for (int i = 0; i <nb_players ; i++){
+    for (int i = 0; i < nb_players; i++){
         player p = get_player(b, team_id, i);
         int n = get_number_of_played_cards(p);
         for (int j = 0; j < n; j++) {
             card c = get_played_card(p, j);
-            sum += get_value(c);
+            int value = get_value(c);
+            sum += value;
+            // Ajout d'un log pour déboguer
+            printf("Joueur %d de l'équipe %d: carte %d vaut %d points\n", 
+                  i, team_id, j, value);
         }
     }
     return sum;
@@ -108,11 +153,19 @@ void apply_points(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0, 
 */
 
 void collect_played_cards(board b, player p) {
+    if (b == NULL || p == NULL) return;
+    
+    // On ajoute d'abord toutes les cartes aux cartes mises de côté
     int n = get_number_of_played_cards(p);
     for (int i = 0; i < n; i++) {
-        card c = get_played_card(p, i);
-        add_out_of_game_card(b, c); // Les cartes jouées sont mises de côté
+        card c = get_played_card(p, 0); // Toujours prendre la première carte
+        if (c != NULL) {
+            add_out_of_game_card(b, c);
+            remove_played_card(p, c); // Supprimer la carte après l'avoir déplacée
+        }
     }
+    
+    // Ne pas avoir de deuxième boucle - les cartes sont déjà retirées
 }
 
 
@@ -120,20 +173,35 @@ int main() {
     srand(time(NULL)); 
     setup_signal_handler();
 
-    board plateau = create_board();
-    player players[NUM_TEAMS][PLAYERS_PER_TEAM];
+    plateau = create_board(); // Utiliser la variable globale, pas en déclarer une nouvelle
+    // Initialiser les players ici (ils sont déjà déclarés globalement)
 
+    // Créer un deck complet avec 4 cartes de chaque valeur (1-5)
+    card deck[20];
+    for (int i = 0; i < 20; i++) {
+        deck[i] = create_card();
+        set_value(deck[i], (i / 4) + 1); // 0-3 → 1, 4-7 → 2, 8-11 → 3, 12-15 → 4, 16-19 → 5
+    }
+    
+    // Mélanger le deck
+    for (int i = 0; i < 20; i++) {
+        int j = rand() % 20;
+        card temp = deck[i];
+        deck[i] = deck[j];
+        deck[j] = temp;
+    }
+    
+    // Distribuer les cartes
+    int card_index = 0;
     for (int t = 0; t < NUM_TEAMS; t++) {
         add_team(plateau);
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
             players[t][p] = create_player();
             add_player_to_team(plateau, t, players[t][p]);
-
             
+            // Distribuer 5 cartes à chaque joueur
             for (int i = 0; i < INITIAL_CARDS; i++) {
-                card c = create_card();
-                set_value(c, rand() % 3 + 1);
-                add_card_to_hand(players[t][p], c);
+                add_card_to_hand(players[t][p], deck[card_index++]);
             }
         }
     }
@@ -164,7 +232,20 @@ int main() {
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
                 player pl = players[t][p];
+                int cards_played_so_far = INITIAL_CARDS - get_size_of_hand(pl);
+                int max_cards_to_play = 2; // Maximum 2 cartes par tour
+                                           
+                // Limiter à 2 cartes par tour et 5 au total
+                if (cards_played_so_far + max_cards_to_play > 5) {
+                    max_cards_to_play = 5 - cards_played_so_far;
+                }
+
                 int nb = ask_number_of_played_cards(pl);
+                // S'assurer que le joueur ne joue pas plus que le maximum autorisé
+                if (nb > max_cards_to_play) {
+                    printf("Vous ne pouvez pas jouer plus de %d cartes ce tour-ci.\n", max_cards_to_play);
+                    nb = max_cards_to_play;
+                }
 
                 for (int i = 0; i < nb && !quit_requested; i++) {
                     card chosen = ask_card(pl);
@@ -197,12 +278,8 @@ int main() {
     display_board(plateau);
     display_end_game(plateau);
 
-    for (int t = 0; t < NUM_TEAMS; t++) {
-        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            free_player(players[t][p]);
-        }
-    }
-
-    free_board(plateau);
+    // Utiliser clean_up au lieu de répéter le code de libération
+    clean_up();
+    
     return EXIT_SUCCESS;
 }
