@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "tache_c6.c"
+#include "tache_C6.c"
 
 
 
