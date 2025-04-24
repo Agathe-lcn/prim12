@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "tache_C6.c"
-
+#include "tache_C9.c"
 
 
 /**
@@ -45,14 +44,23 @@ double** P_approx_2_alter(int n){
     }
 
     double** P;
-    double Pij;
+    double f;
+
+    //i et j corespondent à la main du joueur 1
     for(int j=0; j<3; j++){
-        for (int i = 0; i<j; i++){
+        for (int i = 0; i<=j; i++){
             P = P_approx_2_1(i,j,n);
-            Pij = P_approx_1_main(i,j,n);
+            // f est calculé à partir du résultat de la tache c2, 
+            // il correspond à la probabilité que i,j soit tiré pour le joueur 1
+            if (i == j){ 
+                f=1.0/15;
+            }
+            else{
+                f=4.0/15;
+            }
             for(int j1=0; j1<3; j1++){
-                for (int i1 = 0; i1<j1; i1++){
-                    approx[i1][j1] += P[i1][j1]*Pij;
+                for (int i1 = 0; i1<=j1; i1++){
+                    approx[i1][j1] += P[i1][j1]*f;
                 }
             }
         }
@@ -62,18 +70,34 @@ double** P_approx_2_alter(int n){
 }
 
 int main(){
-    double** approx2 = P_approx_2_alter(100);
+
+    int n = 50000;
+
+    double** approx_2 = P_approx_2(n);
     for(int j=0; j<3; j++){
-        for (int i = 0; i<j; i++){
-            printf("P_approx_2_1 (%d,%d)= %lf \n",i,j, approx2[i][j]);
+        for (int i = 0; i<=j; i++){
+            printf("P_approx_2 (%d,%d)= %lf \n",i+1,j+1, approx_2[i][j]);
         }
+    }
+
+    // Libération de la mémoire allouée
+    for (int i = 0; i < 3; i++) {
+        free(approx_2[i]);
+    }
+    free(approx_2);
+
+    double** approx_2_alter = P_approx_2_alter(n);
+    for(int j=0; j<3; j++){
+        for (int i = 0; i<=j; i++){
+            printf("P_approx_2_alter (%d,%d)= %lf \n",i+1,j+1, approx_2_alter[i][j]);
+        }//je mets i+1 et j+1 car les cartes vont de 1 à 3 et pas de 0 à 2
     }
     
     // Libération de la mémoire allouée
     for (int i = 0; i < 3; i++) {
-        free(approx2[i]);
+        free(approx_2_alter[i]);
     }
-    free(approx2);
+    free(approx_2_alter);
 
     return 0;
 
