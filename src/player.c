@@ -157,6 +157,9 @@ void initialise_player_jetons (player p){ //on initialise le nombre de jetons à
     p -> current_bet = 0;
 }
 
+int num_jetons(player p){
+    return p->jetons;
+}
 void pari_jetons (player p, int mise){
     if (mise <= p -> jetons || mise > 0){
         p -> current_bet = mise; 
