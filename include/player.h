@@ -101,6 +101,14 @@ void remove_played_card(player p, card c);
 
 int get_slate(player p);
 
+
+// /!\ Tâche E.2
+/**
+ * \brief renvoie le pari de couleur de la joueuse écrit sur son ardoise, codé avec un caractère
+ * \param p une joueuse
+ * \return renvoie le pari de la joueuse */
+char get_slate_color(player p);
+
 /**
  * \brief remplace le pari de la joueuse par le pari codé avec l'entier donné en entrée
  * \param p une joueuse
@@ -108,6 +116,16 @@ int get_slate(player p);
 
 void set_slate(player p, int n);
 
+
+// /!\ Tâche E.2
+/**
+ * \brief remplace le pari de la joueuse par le pari de coouleur donné en entrée
+ * \param p une joueuse
+ * \n le pari de la joueuse */
+
+ void set_slate_color(player p, char* c);
+
+ 
 //Tâche E3
 
 /**

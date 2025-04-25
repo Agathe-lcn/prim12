@@ -8,6 +8,7 @@ struct splayer{
     card *en_main;  //les cartes que la joueuse a en main
     card *table;    //les cartes que la joueuse a posé sur la table
     char *ardoise;
+    char *ardoise_color; //TACHE E.2: ajout du pari de couleur 
     int nb_cartes_main;
     int nb_cartes_table;
     int jetons;  //TACHE E3: ajout des jetons
@@ -27,6 +28,7 @@ player create_player(){
     p->en_main = malloc(1000*sizeof(card));
     p->table = malloc(1000*sizeof(card));
     p->ardoise = ""; // Initialiser avec une chaîne vide
+    p->ardoise_color = ""; //TACHE E.2: initialise avec une chaine vide
     joueuses[indice] = p; // on ajoute la joueuse dans le tableau des joueuses
     indice ++;  
     id ++;
@@ -143,11 +145,25 @@ int get_slate(player p){
     return (strcmp(p->ardoise, "Victoire") == 0) ? 1 : 0;
 }
 
+char get_slate_color(player p){
+    if (p->ardoise_color == NULL) return 0;
+    return p->ardoise_color;
+}
+
 void set_slate(player p, int n){
     if (n)
         p->ardoise = "Victoire";
     else
         p->ardoise = "Défaite";
+}
+
+void set_slate_color(player p, char* c){
+    if (strcmp(c, "noir"))
+        p->ardoise = "n";
+    if (strcmp(c, "rouge"))
+        p->ardoise = "r";
+    if (strcmp(c, "multicouleur"))
+        p->ardoise = "m";
 }
 
 //Tâche E3
