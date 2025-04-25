@@ -59,4 +59,23 @@ int get_value(card c);
  */
 void set_value(card c, int value);
 
+
+/**
+ * \brief Renvoie la couleur de la carte.
+ * \param c La carte dont on veut la couleur.
+ * \return La couleur de la carte.
+ */
+char get_card_color(card c){
+   return (c->color);
+}
+
+/**
+ * \brief Remplace la couleur de la carte par la couleur donnée en entrée.
+ * \param c La carte dont on veut remplacer la couleur.
+ * \param value La nouvelle couleur de la carte.
+ */
+void set_color(card c,char col){
+   c->color = col;  //on modifie la couleur de la carte
+}
+
 #endif // CARD_H

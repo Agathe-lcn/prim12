@@ -5,6 +5,8 @@
 struct card{
     int id;
     int value;
+    char color;// je choisis que la couleur sera représentée par 1 seul caractère : n pour noir, r pour rouge et m pour multicouleur 
+    //pour ne pas avoir de problème d'allocation de mémoire pour les différents mots
 };
 
 card cartes[45];     //ensemble des cartes présentes dans le jeu
@@ -43,4 +45,12 @@ int get_value(card c){
 
 void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
+}
+
+char get_card_color(card c){
+    return (c->color);
+}
+
+void set_color(card c,char col){
+    c->color = col;  //on modifie la valeur de la carte
 }
