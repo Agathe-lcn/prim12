@@ -10,6 +10,8 @@ struct splayer{
     char *ardoise;
     int nb_cartes_main;
     int nb_cartes_table;
+    int jetons;  //TACHE E3: ajout des jetons
+    int current_bet; //TACHE E3 : ajout de la notion de mise 
 };
 
 player joueuses[4];     //pour stocker l'ensemble des joueueses
@@ -112,26 +114,25 @@ void set_slate(player p, int n){
 //Tâche E3
 
 void initialise_player_jetons (player p){ //on initialise le nombre de jetons à 20 et leur pari de jetons à 0
-    player -> restants = 20; 
-    player -> current_bet = 0;
+    p -> jetons = 20; 
+    p -> current_bet = 0;
 }
 
 void pari_jetons (player p, int mise){
-    if (mise <= player-> jetons || mise > 0){
-        player -> current_bet = mise; 
-        player -> jetons -= mise ; //on retire la mise du nombre de jetons
-    else {
+    if (mise <= p -> jetons || mise > 0){
+        p -> current_bet = mise; 
+        p -> jetons -= mise ; //on retire la mise du nombre de jetons
+    }else {
         printf ("mise invalide\n"); // la mise est invalide si elle depasse le nombre de jetons que le joueur possede ou qu'elle soit negative
-        player->current_bet = 0; 
-    }
+        p -> current_bet = 0; 
     }
 }
 
 void resolve_bet (player p, int victoire_reelle){
     if (victoire_reelle){
-        player -> jetons += player->current_bet *2; //si elle gagne elle remporte le double de sa mise
+        p -> jetons += p -> current_bet *2; //si elle gagne elle remporte le double de sa mise
     }
     else {
-        player->current_bet = 0; // en cas de defaite, elle perd sa mise
+        p -> current_bet = 0; // en cas de defaite, elle perd sa mise
     }
 }
