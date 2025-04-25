@@ -50,6 +50,22 @@ int ask_gamble(player p) {
 }
 
 /**
+* TACHE E3
+ * \brief Demande à la joueuse combien de jetons elle souhaite poser sur la table et renvoie ce nombre.
+ * \param p La joueuse à qui demander le nombre de jetons.
+ * \return Le nombre de jetons que la joueuse souhaite poser.
+ */
+ int ask_number_of_jetons(player p) {
+    int jetons_paries;
+    printf("Joueuse %d, combien de jetons souhaitez-vous parier ? ", get_player_id(p)); // Demande le nombre de jetons à poser
+    while (scanf("%d", &jetons_paries) != 1 || jetons_paries < 0 || jetons_paries > num_jetons(p)) { // Vérifie que l'entrée est valide
+        printf("Entrée invalide. Veuillez entrer un nombre valide (entre 0 et %d): ", num_jetons(p));
+        while (getchar() != '\n'); // Nettoie le buffer d'entrée
+    }
+    return jetons_paries; // Retourne le nombre de cartes
+}
+
+/**
  * \brief Demande à la joueuse combien de cartes elle souhaite poser sur la table et renvoie ce nombre.
  * \param p La joueuse à qui demander le nombre de cartes.
  * \return Le nombre de cartes que la joueuse souhaite poser.
@@ -63,6 +79,8 @@ int ask_number_of_played_cards(player p) {
     }
     return num_cards; // Retourne le nombre de cartes
 }
+
+
 
 /**
  * \brief Demande à la joueuse une carte de sa main qu'elle souhaite jouer et renvoie cette carte.
