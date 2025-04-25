@@ -5,7 +5,8 @@
 struct card{
     int id;
     int value;
-    char color;// je choisis que la couleur sera représentée par 1 seul caractère : n pour noir, r pour rouge et m pour multicouleur 
+    char color;// /!\ Tâche E.2 
+    //je choisis que la couleur sera représentée par 1 seul caractère : n pour noir, r pour rouge et m pour multicouleur 
     //pour ne pas avoir de problème d'allocation de mémoire pour les différents mots
 };
 

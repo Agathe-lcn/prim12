@@ -60,7 +60,7 @@ int get_value(card c);
 void set_value(card c, int value);
 
  
-// /!\ Nouvelles fonctions de la tâche E.2 
+// /!\ Tâche E.2 
 /**
  * \brief Renvoie la couleur de la carte.
  * \param c La carte dont on veut la couleur.
@@ -68,7 +68,7 @@ void set_value(card c, int value);
  */
 char get_card_color(card c);
 
-// /!\ Nouvelles fonctions de la tâche E.2 
+// /!\ Tâche E.2 
 /**
  * \brief Remplace la couleur de la carte par la couleur donnée en entrée.
  * \param c La carte dont on veut remplacer la couleur.
