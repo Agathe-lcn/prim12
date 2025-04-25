@@ -117,6 +117,12 @@ void set_slate(player p, int n);
 void_initialise_player_jetons(player p);
 
 /**
+*\brief donne le nbr de jetons d'une joueuse
+*\param p une joueuse
+*/
+int num_jetons(player p);
+
+/**
 *\brief donne le pari de jetons de la joueuse et en deduit les jetons restants
 *\param p une joueuse
 */
