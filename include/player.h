@@ -132,7 +132,7 @@ void set_slate(player p, int n);
 *\brief initialise les jetons d'une joueuse 20 au depart et 0 mise
 *\param p une joueuse
 */
-void_initialise_player_jetons(player p);
+void initialise_player_jetons(player p);
 
 /**
 *\brief donne le nbr de jetons d'une joueuse
