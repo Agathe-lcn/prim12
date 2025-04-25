@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 n_values = []
 probs_empiriques = []
 
-with open('/home/candice/Documents/ensiie/s2/projet/a.txt', 'r') as f:
+with open('./a.txt', 'r') as f:
     for line in f:
         # Supposons que chaque ligne est de la forme "n;P_approx_2_1"
         # On divise la ligne en deux valeurs en utilisant le point-virgule comme séparateur
