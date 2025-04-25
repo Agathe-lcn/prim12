@@ -108,4 +108,24 @@ int get_slate(player p);
 
 void set_slate(player p, int n);
 
+//Tâche E3
+
+/**
+*\brief initialise les jetons d'une joueuse 20 au depart et 0 mise
+*\param p une joueuse
+*/
+void_initialise_player_jetons(player p);
+
+/**
+*\brief donne le pari de jetons de la joueuse et en deduit les jetons restants
+*\param p une joueuse
+*/
+void pari_jetons (player p, int mise);
+
+/**
+*\brief réactualise les jetons de la joueuse en fonction de si elle a perdu ou gagne
+*\param p une joueuse
+*/
+void resolve_bet (player p, int victoire_reelle);
+
 #endif // PLAYER_H
