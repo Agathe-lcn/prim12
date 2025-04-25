@@ -161,6 +161,24 @@ int main() {
         }
          
 
+        //TACHE E3
+        for (int i = 0; i< NUM_TEAMS; i ++){
+            for(int j=0; j<PLAYERS_PER_TEAM; j++){
+                player p = get_player(b, i , j);
+                int mise = ask_number_of_jetons(p);
+                jetons_paries(p, mise);
+            }
+        }
+
+        int winning_team = 0; 
+        for (int i = 0; i <NUM_TEAMS; i++){
+            for (int j=0; j<PLAYERS_PER_TEAM; j++){
+                int pari = get_slate(p); 
+                int victoire_reelle = (i==winning_team);
+                resolve_bet(p, pari == victoire_reelle);
+            }
+        }
+        
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
                 player pl = players[t][p];
