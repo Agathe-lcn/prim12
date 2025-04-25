@@ -172,6 +172,8 @@ void collect_played_cards(board b, player p) {
 int main() {
     srand(time(NULL)); 
     setup_signal_handler();
+    int score0 = 0; 
+    int score1 = 0; 
 
     plateau = create_board(); // Utiliser la variable globale, pas en déclarer une nouvelle
     // Initialiser les players ici (ils sont déjà déclarés globalement)
@@ -197,6 +199,7 @@ int main() {
         add_team(plateau);
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
             players[t][p] = create_player();
+            initialise_player_jetons(players[t][p]); //TACHE E3
             add_player_to_team(plateau, t, players[t][p]);
             
             // Distribuer 5 cartes à chaque joueur
@@ -233,19 +236,12 @@ int main() {
         for (int i = 0; i< NUM_TEAMS; i ++){
             for(int j=0; j<PLAYERS_PER_TEAM; j++){
                 player p = get_player(plateau, i , j);
-                int jetons_paries = ask_number_of_jetons(p);
+                int mise = ask_number_of_jetons(p);
+                pari_jetons(p, mise);
             }
         }
 
-        int winning_team = 0; 
-        for (int i = 0; i <NUM_TEAMS; i++){
-            for (int j=0; j<PLAYERS_PER_TEAM; j++){
-                player p = get_player(plateau, i, j);
-                int pari = get_slate(p); 
-                int victoire_reelle = (i==winning_team);
-                resolve_bet(p, pari == victoire_reelle);
-            }
-        }
+        
         
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
@@ -279,6 +275,10 @@ int main() {
         int score0 = sum_played_cards(plateau, 0);
         int score1 = sum_played_cards(plateau, 1);
 
+       
+
+
+
         printf("Équipe 0 a joué : %d points\n", score0);
         printf("Équipe 1 a joué : %d points\n", score1);
 
@@ -292,9 +292,50 @@ int main() {
 
     }
 
+//TACHE E3 - calcul score
+    int winning_team = -1;
+        if (score0 > score1) {
+            winning_team = 0;
+        } else if (score1 > score0) {
+            winning_team = 1;
+        }
+
+    //TACHE E3 -  Résolution des mises 
+    if (winning_team != -1) {
+        for (int i = 0; i < NUM_TEAMS; i++) {
+            for (int j = 0; j < PLAYERS_PER_TEAM; j++) {
+                player p = get_player(plateau, i, j);
+                int pari = get_slate(p); 
+                int victoire_reelle = (i == winning_team); 
+                resolve_bet(p, pari == victoire_reelle);
+            }
+        }
+    }
+
     // Fin de partie
     display_board(plateau);
     display_end_game(plateau);
+
+    //TACHE E3 - deduction equipe gagnante
+    int max_jetons = -1;
+    int equipe_gagnante = -1;
+
+    for (int i = 0; i < NUM_TEAMS; i++) {
+        int total_jetons = 0;
+    for (int j = 0; j < PLAYERS_PER_TEAM; j++) {
+        total_jetons += num_jetons(players[i][j]);
+    }
+
+    printf("Équipe %d a %d jetons au total.\n", i, total_jetons);
+
+    if (total_jetons > max_jetons) {
+        max_jetons = total_jetons;
+        equipe_gagnante = i;
+    }
+}
+
+printf("\nL'équipe gagnante est' %d avec %d jetons\n", equipe_gagnante, max_jetons);
+
 
     // Utiliser clean_up au lieu de répéter le code de libération
     clean_up();
