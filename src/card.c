@@ -47,10 +47,12 @@ void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
 }
 
+// /!\ Nouvelles fonctions de la tâche E.2 
 char get_card_color(card c){
     return (c->color);
 }
 
+// /!\ Nouvelles fonctions de la tâche E.2 
 void set_color(card c,char col){
     c->color = col;  //on modifie la valeur de la carte
 }
