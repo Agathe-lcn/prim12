@@ -233,8 +233,7 @@ int main() {
         for (int i = 0; i< NUM_TEAMS; i ++){
             for(int j=0; j<PLAYERS_PER_TEAM; j++){
                 player p = get_player(plateau, i , j);
-                int mise = ask_number_of_jetons(p);
-                jetons_paries(p, mise);
+                int jetons_paries = ask_number_of_jetons(p);
             }
         }
 
