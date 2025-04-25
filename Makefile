@@ -14,5 +14,5 @@ obj/interface.o: include/interface.h include/board.h include/player.h include/ca
 obj/main.o: include/interface.h include/board.h include/player.h include/card.h src/main.c
 	$(CC) -c src/main.c -o $@
 
-prog: $(OBJ)
-		$(CC) -o $@ $^
+prog: obj/main.o $(OBJ)
+	$(CC) -o bin/prog $(OBJ)
