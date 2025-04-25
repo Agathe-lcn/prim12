@@ -55,4 +55,12 @@ void display_end_game(board b);
  */
 void display_message(char *message);
 
+/**
+* TACHE E3
+ * \brief Demande à la joueuse combien de jetons elle souhaite poser sur la table et renvoie ce nombre.
+ * \param p La joueuse à qui demander le nombre de jetons.
+ * \return Le nombre de jetons que la joueuse souhaite poser.
+ */
+ int ask_number_of_jetons(player p)
+
 #endif // INTERFACE_H
