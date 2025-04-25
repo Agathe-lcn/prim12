@@ -70,6 +70,15 @@ int get_number_of_players_in_team(board b, int team_id);
 */
 player get_player(board b, int team_id, int player_index);
 
+//TACHE E3
+/**
+ * \brief calcul le total de jetons d'une équipe
+ * \param b : Le plateau de jeu.
+ * \param team_id : Index de l'équipe.
+ * \return le total de jetons pour cette équipe
+ */
+ int get_total_jetons_of_team (board b, int team_id);
+
 
 /**
 * \bref Cette fonction devra renvoyer le score de l'équipe dont l'id est \a team_id.
@@ -116,7 +125,7 @@ card get_out_of_game_card(board b, int card_index);
 
 
 /**
-* \bref Cette fonction devra supprimer la carte de l'ensemble des cartes mises de côté.
+* \brief Cette fonction devra supprimer la carte de l'ensemble des cartes mises de côté.
 * \details Les cartes se voient alors réattribuer un index de sorte que les index soient entre 0 et le nombre de cartes mises de côté moins une.
 * \param un board \a b, une carte \a c
 * \return rien
