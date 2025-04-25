@@ -190,7 +190,7 @@ int get_score_of_team(board b, int team_id){
  * \param team_id : Index de l'équipe.
  * \return le total de jetons pour cette équipe
  */
-int get_total_jetons_of team (board b, int team_id){
+int get_total_jetons_of_team (board b, int team_id){
     int total = 0 ; 
     int nb_players = get_number_of_players_in_team(b, team_id); 
     for (int i = 0; i <nb_players; i++){
