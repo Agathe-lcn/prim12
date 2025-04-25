@@ -16,7 +16,7 @@
 *\param p la joueuse qui joue les cartes en question
 */
 
-int sum_played_cards(board b, int team_id){
+int sum_played_cards_2(board b, int team_id){
     int sum = 0;
     int nb_players = get_number_of_players_in_team(b, team_id);
     for (int i = 0; i <nb_players ; i++){
@@ -34,7 +34,7 @@ int sum_played_cards(board b, int team_id){
 *\brief evalue qui gagne le point
 *\param p1, p2, b, s1, s2 considere le jeu des joueuses pour donner le point
 */
-void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s0, int s1) {
+void apply_points_2(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s0, int s1) {
 
     if(s0 != s1){
     int winning_team = (s0 > s1) ? 0 : 1;
@@ -59,7 +59,7 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
  * \details cette fonction libère toutes les cartes de la main d'une joueuse en les retirant de sa main et en les libérant
  */
 
- void free_all_cards(player p){
+ void free_all_cards_2(player p){
     while (p ->nb_cartes_main > 0){
         card c = get_card_in_hand(p, 0); //on libère les cartes de la main de chaque joueuse
         remove_card_from_hand(p, c); //on les enlève de la main
@@ -74,7 +74,7 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
  * \details cette fonction libère toutes les cartes jouées par une joueuse en les retirant de sa main et en les libérant
  */
 
- void free_all_card(player p){
+ void free_all_card_2(player p){
     while (p ->nb_cartes_table > 0){
         card c = get_played_card(p, 0); //on libère les cartes jouées par chaque joueuse
         remove_played_card(p, c); //on les enlève de la main
@@ -89,7 +89,7 @@ void apply_points(board b, player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE], int s
 * \param n le nombre de tours par partie
 * \return 1 si l'équipe avec la joueuse qui utilise la méthode probabiliste gagne, 0 sinon */
 
-int partie(int n){
+int partie_2(int n){
     board plateau = create_board(); //on crée un plateau initialement vide
     player players[NB_EQUIPES][NB_JOUEUSES_EQUIPE]; //on déclare un tableau de joueuses
 
@@ -118,17 +118,17 @@ int partie(int n){
         }
     }
 
-    int s0 = sum_played_cards(plateau,0);   //on additionne la valeur des cartes jouées par l'équipe 0
-    int s1 = sum_played_cards(plateau,1);   //on additionne la valeur des cartes jouéees par l'équipe 1
-    apply_points(plateau,players,s0,s1);    //on donne un point supplémentaire à l'équipe gagnante
+    int s0 = sum_played_cards_2(plateau,0);   //on additionne la valeur des cartes jouées par l'équipe 0
+    int s1 = sum_played_cards_2(plateau,1);   //on additionne la valeur des cartes jouéees par l'équipe 1
+    apply_points_2(plateau,players,s0,s1);    //on donne un point supplémentaire à l'équipe gagnante
 
     int score0 = get_score_of_team(plateau, 0); 
     int score1 = get_score_of_team(plateau, 1);
 
     for (int i = 0; i<NB_EQUIPES; i++){
         for (int j=0; j<NB_JOUEUSES_EQUIPE; j++){
-            free_all_cards(players[i][j]); //on libère toutes les cartes de la main de chaque joueuse
-            free_all_card(players[i][j]); //on libère toutes les cartes jouées par chaque joueuse
+            free_all_cards_2(players[i][j]); //on libère toutes les cartes de la main de chaque joueuse
+            free_all_card_2(players[i][j]); //on libère toutes les cartes jouées par chaque joueuse
             free_player(players[i][j]); //on libère chaque joueuse
         }
     }
@@ -137,7 +137,7 @@ int partie(int n){
     return score0 > score1; //on retourne 1 si l'équipe 0 a gagné le jeu et 0 sinon 
 }
 
-void afficher_resultats(int nb_parties, int victoires, double duree) {
+void afficher_resultats_2(int nb_parties, int victoires, double duree) {
     printf("| %-10d | %-15d | %-20.4f |\n", 
            nb_parties, 
            victoires, 
@@ -145,19 +145,19 @@ void afficher_resultats(int nb_parties, int victoires, double duree) {
 }
 
 
-int main(){
+int main_2(){
     srand(time(NULL));  //on initialise le générateur
 
     for (int nb_parties = 3; nb_parties <=20; nb_parties++){
         clock_t debut = clock();    //on enregistre l'heure au début du test
         int victoires0 = 0;
         for (int i=0; i<nb_parties; i++){
-            victoires0 += partie(nb_parties); //on compte le nombre de victoires de l'équipe avec la joueuse qui a utilisé la méthode probabiliste
+            victoires0 += partie_2(nb_parties); //on compte le nombre de victoires de l'équipe avec la joueuse qui a utilisé la méthode probabiliste
         }
         clock_t fin = clock();  //on enreigstre l'heure à la fin du test
         double duree = (double)(fin-debut) / CLOCKS_PER_SEC * 1000;
 
-        afficher_resultats(nb_parties, victoires0, duree);
+        afficher_resultats_2(nb_parties, victoires0, duree);
     }
 
     return EXIT_SUCCESS;
