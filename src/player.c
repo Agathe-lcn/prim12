@@ -108,3 +108,30 @@ void set_slate(player p, int n){
     else
         p->ardoise = "Défaite";
 }
+
+//Tâche E3
+
+void initialise_player_jetons (player p){ //on initialise le nombre de jetons à 20 et leur pari de jetons à 0
+    player -> restants = 20; 
+    player -> current_bet = 0;
+}
+
+void pari_jetons (player p, int mise){
+    if (mise <= player-> jetons || mise > 0){
+        player -> current_bet = mise; 
+        player -> jetons -= mise ; //on retire la mise du nombre de jetons
+    else {
+        printf ("mise invalide\n"); // la mise est invalide si elle depasse le nombre de jetons que le joueur possede ou qu'elle soit negative
+        player->current_bet = 0; 
+    }
+    }
+}
+
+void resolve_bet (player p, int victoire_reelle){
+    if (victoire_reelle){
+        player -> jetons += player->current_bet *2; //si elle gagne elle remporte le double de sa mise
+    }
+    else {
+        player->current_bet = 0; // en cas de defaite, elle perd sa mise
+    }
+}
