@@ -140,22 +140,22 @@ double** P_approx_2_1(int i, int j, int n){
  * il y a le fichier tache_C3.c qui contient égalment un main, 
  * ce dernier ne peut donc pas être redéfini 
 */
-
-/*int main(int argc, char * argv[]){
+/*
+int main(int argc, char * argv[]){
 
     FILE * fd = fopen("./a.txt", "w");
     if ( fd == NULL ) {
         printf( "Cannot open file %s\n", argv[0] );
         exit( 0 );
     }
-    for(int i=1; i<100000; i = i+20){
+    for(int i=1; i<100000; i++){
         double approx = P_approx_2_1_main(2, 3, 1, 2, i);
         fprintf(fd,"%d;%lf\n",i, approx);
     }
     fclose(fd);
     return 0;
 }
-    */
+*/
 
 
 
