@@ -1,4 +1,3 @@
-#include "tache_C3.c"
 #include "tache_C6.c"
 
 /**
@@ -8,13 +7,13 @@
  * @return Un tableau d'entiers représentant la main de J2, triée par ordre croissant.
  */
 
-int* main_J2(){
+int* main_J2_incond(){
 
     int *main_j1 = main_J1();   //on récupère la main de J1
     int i = main_j1[0];
     int j = main_j1[1];
 
-    int *main_j2 = main_j2(i,j); //on génère la main de J2
+    int *main_j2 = main_J2(i,j); //on génère la main de J2
 
     free(main_j1); //on libère la mémoire de la main de J1
 
@@ -38,7 +37,7 @@ double P_approx_2_main(int i2, int j2, int n){
     int nb = 0; //compte le nombre de fois où la main correspond à (i2, j2)
 
     for (int k = 0; k < n; k++){
-        int* main_2 = main_J2(); //on génère la main de J2
+        int* main_2 = main_J2_incond(); //on génère la main de J2
 
         if (main_2[0] == i2 && main_2[1] == j2) //on vérifie si la main correspond à (i2, j2)
             nb++; 
@@ -59,20 +58,20 @@ double P_approx_2_main(int i2, int j2, int n){
  */
 
 
-double** P_approx_(int n){
+double** P_approx_2(int n){
     double** approx = malloc(3 * sizeof(double*));  //allocation de la matrice de probabilités
     for (int i = 0; i < 3; i++){
         approx[i] = malloc(3 * sizeof(double)); //allocation de chaque ligne de la matrice
     }
 
-    fot (int i = 0; i<3; i++){  //initialisation de la matrice à 0
+    for (int i = 0; i<3; i++){  //initialisation de la matrice à 0
         for (int j=0; j<3; j++)
             approx[i][j] = 0.0;
     }
     
     int* main_2;    
     for (int k = 0; k < n; k++){
-        main_2 = main_J2(); //on génère la main de J2
+        main_2 = main_J2_incond(); //on génère la main de J2
         approx[main_2[0]-1][main_2[1]-1]++; //on incrémente la case correspondante dans la matrice de probabilités
     }
     for (int i = 0; i<3;i++){
