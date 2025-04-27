@@ -36,32 +36,33 @@ int* main_J2(int i, int j){
     // Création de la pioche restante avec 4 cartes 
     //(2 cartes ont été piochées donc il en reste 4)
     int* pioche = malloc(4*sizeof(int));
-    for (int k = 0; k<4; k++){
+    for (int indice = 0; indice<4; indice++){
         if(k1>0){
-            pioche[k] = 1;
+            pioche[indice] = 1;
             k1--;
         }
         else if(k2>0){
-            pioche[k] = 2;
+            pioche[indice] = 2;
             k2--;
         }
         else{
-            pioche[k] = 3;
+            pioche[indice] = 3;
         }
     }
 
     // Distribution de deux cartes pour J2
-    int* main = distrib(pioche, 4);
+    int* main_2 = distrib(pioche, 4);
 
     // Tri des cartes pour J2 (ordre croissant)
-    if(main[0]>main[1]){
-        main[0] = main[0] + main[1];
-        main[1] = main[0] - main[1];
-        main[0] = main[0] - main[1];
+    if(main_2[0]>main_2[1]){
+        int temp = main_2[0] ;
+        main_2[0] = main_2[1];
+        main_2[1] = temp;
     }
 
     // Libération de la mémoire allouée pour la pioche
-    return main;
+    free(pioche);
+    return main_2;
 }
 
 /**
@@ -79,15 +80,15 @@ int* main_J2(int i, int j){
  */
 double P_approx_2_1_main(int i1, int j1, int i, int j, int n){
     int nb = 0;
-    int* main;
+    int* main_2;
 
     // Effectuer n simulations indépendantes
     for (int k=0; k<n; k++){
-        main = main_J2(i,j);
-        if (main[0] == i1 && main[1] == j1){
+        main_2 = main_J2(i,j);
+        if (main_2[0] == i1 && main_2[1] == j1){
             nb++;
         }
-        free(main);
+        free(main_2);
     }
 
     // Retourner la probabilité estimée
@@ -108,9 +109,9 @@ double P_approx_2_1_main(int i1, int j1, int i, int j, int n){
 double** P_approx_2_1(int i, int j, int n){
     // Allocation de la matrice des probabilités
     double** approx = malloc (3*sizeof(double*));
-    for(int k = 0; k<3; k++){
-        approx[k] = malloc(3*sizeof(double));
-        for(int l =0; l<3; l++){
+    for(int l = 0; l<3; l++){
+        approx[l] = malloc(3*sizeof(double));
+        for(int k =0; k<=l; k++){
             approx[k][l] = 0;
         }
     }
@@ -122,13 +123,15 @@ double** P_approx_2_1(int i, int j, int n){
         main = main_J2(i,j);
         approx[main[0]-1][main[1]-1]++;
     }
-
+    //printf("(i,j) = (%d,%d)\n ",i+1,j+1);
     // Normalisation des résultats pour obtenir des probabilités
-    for(int k = 0; k<3; k++){
-        for(int l =0; l<3; l++){
+    for(int l = 0; l<3; l++){
+        for(int k =0; k<=l; k++){
             approx[k][l] = (double)approx[k][l]/(double)n;
-        }
+            //printf("approx[%d][%d] = %lf ",k+1,l+1, approx[k][l]);
+        }  
     }
+    //printf("\n");
 
     // Retourner la matrice des probabilités
     return approx;
@@ -140,9 +143,10 @@ double** P_approx_2_1(int i, int j, int n){
  * il y a le fichier tache_C3.c qui contient égalment un main, 
  * ce dernier ne peut donc pas être redéfini 
 */
+
 /*
 int main(int argc, char * argv[]){
-
+    srand(time(NULL));
     FILE * fd = fopen("./a.txt", "w");
     if ( fd == NULL ) {
         printf( "Cannot open file %s\n", argv[0] );
@@ -153,9 +157,32 @@ int main(int argc, char * argv[]){
         fprintf(fd,"%d;%lf\n",i, approx);
     }
     fclose(fd);
+    
+    // A partir de là c'est seulementle programme pour afficher mes valeurs 
+    
+    int n = 5000;
+
+    double** approx_2;
+ 
+    for(int j=1; j<4; j++){
+        for (int i = 1; i<=j; i++){
+            approx_2 = P_approx_2_1(i,j,n);
+            for(int j1=1; j1<4; j1++){
+                for (int i1 = 1; i1<=j1; i1++){
+                    printf("J1 = (%d,%d) et J2 = (%d,%d): P_approx_2_1_main = %lf  P_approx_2_1 = %lf \n",i,j,i1,j1, P_approx_2_1_main(i1,j1,i,j,n),approx_2[i1-1][j1-1]);
+                }
+            }
+            printf("\n");
+            
+        }//je mets i+1 et j+1 car les cartes vont de 1 à 3 et pas de 0 à 2
+        free(approx_2);
+    }
+    
+    
     return 0;
 }
-*/
+    */
+
 
 
 

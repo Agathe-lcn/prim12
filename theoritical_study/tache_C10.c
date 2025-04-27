@@ -4,19 +4,18 @@
 
 
 /**
- * @brief Calcule la probabilité approximative modifiée pour une main donnée.
+ * @brief Calcule la probabilité que le Joueur 2 tire unemain donnée.
  * Cette fonction calcule la probabilité pour une main donnée en utilisant 
- * les fonctions P_approx_1_main et P_approx_2_1_main. La probabilité totale est 
- * calculée par une somme de produits de probabilités individuelles.
+ * la formule de probabilité totale avec les fonctions P_approx_1_main et P_approx_2_1_main.
  * @param i1 Index de la première carte de la main de J2.
  * @param j1 Index de la deuxième carte de la main de J2.
  * @param n Nombre total de simulations.
- * @return La probabilité approximative modifiée.
+ * @return La probabilité que le Joueur 2 est la main (i1,j1).
  */
 double P_approx_2_main_alter(int i1, int j1, int n){
     double res = 0;
-    for (int j = 0; j<3; j++){
-        for(int i =0; i<=j; i++){
+    for (int j = 1; j<4; j++){
+        for(int i =1; i<=j; i++){
              res += P_approx_1_main(i,j,n)*P_approx_2_1_main(i1,j1,i,j,n);
         }
     }
@@ -74,10 +73,12 @@ int main(){
     int n = 50000;
 
     double** approx_2 = P_approx_2(n);
-    for(int j=0; j<3; j++){
-        for (int i = 0; i<=j; i++){
-            printf("P_approx_2 (%d,%d)= %lf \n",i+1,j+1, approx_2[i][j]);
-        }
+    double** approx_2_alter = P_approx_2_alter(n);
+
+    for(int j=1; j<4; j++){
+        for (int i = 1; i<=j; i++){
+            printf("(%d,%d) : P_approx_2_main_alter = %lf  P_approx_2 = %lf  P_approx_2_alter = %lf \n",i+1,j+1, P_approx_2_main_alter(i,j,n),approx_2[i-1][j-1], approx_2_alter[i-1][j-1]);
+        }//je mets i+1 et j+1 car les cartes vont de 1 à 3 et pas de 0 à 2
     }
 
     // Libération de la mémoire allouée
@@ -86,13 +87,6 @@ int main(){
     }
     free(approx_2);
 
-    double** approx_2_alter = P_approx_2_alter(n);
-    for(int j=0; j<3; j++){
-        for (int i = 0; i<=j; i++){
-            printf("P_approx_2_alter (%d,%d)= %lf \n",i+1,j+1, approx_2_alter[i][j]);
-        }//je mets i+1 et j+1 car les cartes vont de 1 à 3 et pas de 0 à 2
-    }
-    
     // Libération de la mémoire allouée
     for (int i = 0; i < 3; i++) {
         free(approx_2_alter[i]);
