@@ -12,14 +12,14 @@
         exit(0);
     }
 
-    fprintf(fd1, "(i',j'),P_approx_2(n),P_approx_2_alter(n)\n");
+    fprintf(fd1, "(i',j');P_approx_2(n);P_approx_2_alter(n)\n");
 
     int n = 50000; //nombre de tirages
     double** approx_2 = P_approx_2(n); //matrice de probabilités des mains possibles pour J2
     double** approx_2_alter = P_approx_2_alter(n); //matrice de probabilités des mains possibles pour J2
     for (int j=0; j<3; j++){
         for (int i = 0; i<=j; i++){
-            fprintf(fd1, "(%d,%d),%lf,%lf\n",i+1,j+1, approx_2[i][j], approx_2_alter[i][j],);
+            fprintf(fd1, "(%d,%d);%lf;%lf\n",i+1,j+1, approx_2[i][j], approx_2_alter[i][j]);
         }
     }
     
@@ -34,13 +34,14 @@
         exit(0);
     }
 
-    fprintf(fd2, "n,P_approx_2(2,3,n),P_approx_2_alter(2,3,n)\n");
+    fprintf(fd2, "n;P_approx_2_main(2,3,n);P_approx_2_main_alter(2,3,n)\n");
 
-    for (int n = 1; n <= 100000; n += 100){
-        double P_approx_2_2_3 = P_approx_2(2,3,n); //probabilité d'obtenir la main (2,3) pour J2
-        double P_approx_2_alter_2_3 = P_approx_2_alter(2,3,n); //probabilité d'obtenir la main (2,3) pour J2
-        fprintf(fd2, "%d,%lf,%lf\n",n,P_approx_2_2_3,P_approx_2_alter_2_3);
+    for (int n = 1; n <= 100000; n += 500){
+        double P_approx_2_2_3 = P_approx_2_main(2,3,n); //probabilité d'obtenir la main (2,3) pour J2
+        double P_approx_2_alter_2_3 = P_approx_2_main_alter(2,3,n); //probabilité d'obtenir la main (2,3) pour J2
+        fprintf(fd2, "%d;%lf;%lf\n",n,P_approx_2_2_3,P_approx_2_alter_2_3);
     }
 
-    close(fd2); //fermeture du fichier c11_partie2.txt
+    fclose(fd2); //fermeture du fichier c11_partie2.txt
+    return 0; //retourne 0 pour indiquer que le programme s'est bien terminé
  }
