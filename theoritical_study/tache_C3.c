@@ -2,6 +2,7 @@
 #include<time.h>
 #include<stdio.h>
 
+
 /**
  * @brief distribue 2 cartes de manière aléatoire à partir d'une pioche
  * @details cette fonction tire 2 cartes de la pioche de manière aléatoire sans répétition, et retourne un tableau contenant ces 2 cartes
