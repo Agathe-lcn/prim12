@@ -46,3 +46,4 @@
     fclose(fd2); //fermeture du fichier c11_partie2.txt
     return 0; //retourne 0 pour indiquer que le programme s'est bien terminé
  }
+ 
