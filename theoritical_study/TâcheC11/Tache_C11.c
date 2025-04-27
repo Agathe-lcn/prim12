@@ -1,4 +1,4 @@
-#include "../tache_C10.c"
+#include "../TâcheC10/tache_C10.c"
 
 /**
  * @brief fonction qui écrit dans le fichier c11.txt les données nécéssaires pour la tâche C11
