@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include "tache_C6.c"
+
+/**
+ * @brief calcule l'espérance théorique des gains de J1 après la première manche
+ * 
+ * Cette fonction calcule l'espérance théorique des gains de J1 après la première manche 
+ * en fonction des cartes dans la main de J1 et des stratégies des deux joueuses
+ *
+ * @param i la première carte dans la main de J1
+ * @param j la seconde carte dans la main de J2
+ * @param p_1 la stratégie de J1
+ * @param q_1 la stratégie de J2
+ * @return l'espérance théorique de G1
+ */
+
+double E_G1_J1_mixte(int i, int j, int p_1, int q_1){
+    double e = 0.0;
+
+    int cartes[4] = [0,2,2,2]; //on crée un tableau qui contient le nombre de cartes restantes qui ont pour valeur l'indice dans le tableau (par exemple, il y a 2 cartes de valeur 2)
+    cartes[i]--;    //on supprime les cartes dans la main de J1 du tableau des cartes restantes
+    cartes[j]--;
+
+    double** main2 = malloc(3*sizeof(double*)); //on crée un tableau de tableaux pour stocker les probabilités des mains possibles de J2
+    for (int k = 0; k < 3; k++){
+        main2[k] = malloc(3*sizeof(double));
+    }
+
+    main2 = P_approx_2_1(i,j,10000);
+
+    for (int i2 = 1; i2 <= 3; i2++){    //on parcourt toutes les mains possibles
+        for (int j2 = i2; j2 <=3; j2++){
+            double prob = main2[i2-1][j2-1]; //on récupère la probabilité de la main courante
+
+            int carte_j1;   //on choisit quelle carte J1 va jouer
+            if (p_1 == 0)
+                carte_j1 = i;
+            else cartes_j1 = j;
+
+            int carte_j2;   //on choisit quelle carte J2 va jouer
+            if (q_1 == 0)
+                carte_j2 = i2;
+            else carte_j2 = j2;
+
+            int gain1;    //on calcule le gain de J1
+            
+            if (p_1 == 0 && carte_j1 < carte_j2)
+                gain1 = 1;
+            else if (p_1 == 1 && carte_j1 > carte_j2)
+                gain1 = 1;
+            else gain1 = 0;
+
+            
+            e += prob * gain1;
+        }
+    }
+
+    return e;
+}
