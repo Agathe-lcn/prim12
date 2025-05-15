@@ -142,7 +142,7 @@ double** P_approx_2_1(int i, int j, int n){
 */
 /*
 int main(int argc, char * argv[]){
-
+    srand(time(NULL));
     FILE * fd = fopen("./a.txt", "w");
     if ( fd == NULL ) {
         printf( "Cannot open file %s\n", argv[0] );
