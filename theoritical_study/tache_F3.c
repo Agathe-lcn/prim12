@@ -31,28 +31,17 @@ int* manche_1(int i,int j, int p_1, int q_1){
         carte_J2 = main2[1];
     }
 
-    //Maintenant qu'on a les cartes de chaque joueur, on peut calculer le gain de chacun 
-    if(p_1 == 0){
-        if (carte_J1<carte_J2){// s'il a parié défaite et que sa carte est plus petite, il gagne un point
-            gain[0]++;
-        }
-    }
-    else{
-        if (carte_J1>carte_J2){// s'il a parié victoire et que sa carte est plus grande, il gagne un point
-            gain[0]++;
-        }
-    }
 
-    //il en est de même pour le joueur 2 
-    if(q_1 == 0){
-        if (carte_J2<carte_J1){
-            gain[1]++;
-        }
-    }
-    else{
-        if (carte_J2>carte_J1){
-            gain[1]++;
-        }
+
+    if (carte_J1 > carte_J2) {
+        // Victoire équipe J1
+        if (p_1 == 1) gain[0]++; // J1 a parié V
+        if (q_1 == 0) gain[1]++; // J2 a parié D
+    } 
+    else if (carte_J1 < carte_J2) {
+        // Victoire équipe J2
+        if (p_1 == 0) gain[0]++; // J1 a parié D
+        if (q_1 == 1) gain[1]++; // J2 a parié V
     }
     free(main2);
     return gain;
