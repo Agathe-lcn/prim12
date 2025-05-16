@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 #include "../include/player.h"
 
@@ -8,7 +9,7 @@ struct splayer{
     card *en_main;  //les cartes que la joueuse a en main
     card *table;    //les cartes que la joueuse a posé sur la table
     char *ardoise;
-    char *ardoise_color; //TACHE E.2: ajout du pari de couleur 
+    char ardoise_color; //TACHE E.2: ajout du pari de couleur 
     int nb_cartes_main;
     int nb_cartes_table;
     int jetons;  //TACHE E3: ajout des jetons
@@ -28,7 +29,7 @@ player create_player(){
     p->en_main = malloc(1000*sizeof(card));
     p->table = malloc(1000*sizeof(card));
     p->ardoise = ""; // Initialiser avec une chaîne vide
-    p->ardoise_color = ""; //TACHE E.2: initialise avec une chaine vide
+    p->ardoise_color = '\0'; //TACHE E.2: initialise 
     joueuses[indice] = p; // on ajoute la joueuse dans le tableau des joueuses
     indice ++;  
     id ++;
@@ -55,11 +56,6 @@ void free_player(player p) {
         free(p->ardoise);
     }
 
-    //TACHE E.2
-    // Ne pas libérer l'ardoise si c'est une chaîne littérale
-    if (p->ardoise_color != NULL && p->ardoise_color[0] != 'n' && p->ardoise_color[0] != 'r' && p->ardoise_color[0] != 'm') {
-        free(p->ardoise_color);
-    }
 
     for (int i = 0; i < indice; i++) {
         if (joueuses[i] == p) {
@@ -153,7 +149,6 @@ int get_slate(player p){
 
 //Tâche E.2 
 char get_slate_color(player p){
-    if (p->ardoise_color == NULL) return 0;
     return p->ardoise_color;
 }
 
@@ -166,8 +161,8 @@ void set_slate(player p, int n){
 
 //Tâche E.2 
 void set_slate_color(player p, char c){
-    if (strcmp(c, "n") == 0 || strcmp(c, "m")==0 || strcmp(c, "m")==0)
-        p->ardoise = c;
+    if ( c == 'n' || c == 'r' || c == 'm')
+        p->ardoise_color = c;
 }
 
 //Tâche E3
