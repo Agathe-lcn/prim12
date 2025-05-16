@@ -50,12 +50,13 @@ int ask_gamble(player p) {
     return gamble; // Retourne le pari
 }
 
+//Tâche E.2
 /**
  * \brief Demande à la joueuse de donner son pari et renvoie un entier encodant ce pari.
  * \param p La joueuse à qui demander le pari.
  * \return Le pari de la joueuse encodé en entier.
  */
-int ask_gamble_color(player p) {
+char ask_gamble_color(player p) {
     char gamble;
     printf("Joueuse %d, entrez votre pari de couleur (n pour noir, r pour rouge, ou m pour multicolore) : ", get_player_id(p)); // Demande à la joueuse d'entrer son pari de couleur
     while (scanf("%c", &gamble) != 1 || (strcmp(gamble,'n') != 0 && strcmp(gamble,'r') != 0 && strcmp(gamble,'m') != 0)) { // Vérifie que l'entrée est n ou r ou m 
