@@ -100,8 +100,8 @@ void setup_signal_handler(){
 }
 
 /**
-*\brief calcule la somme des valeurs des cartes jouees sur la table
-*\param p la joueuse qui joue les cartes en question
+*\brief calcule la somme des valeurs des cartes jouees sur la table par une equipe
+*\param team_id l id de l'équipe des cartes jouées 
 */
 
 int sum_played_cards(board b, int team_id){
@@ -122,9 +122,30 @@ int sum_played_cards(board b, int team_id){
     return sum;
 }
 
+int sum_played_cards_by_color(board b, int team_id, char color){
+    int sum = 0;
+    int nb_players = get_number_of_players_in_team(b, team_id);
+    for (int i = 0; i < nb_players; i++){
+        player p = get_player(b, team_id, i);
+        int n = get_number_of_played_cards(p);
+        for (int j = 0; j < n; j++) {
+            card c = get_played_card(p, j);
+            int value = get_value(c);
+            char card_color = get_card_color(c);
+            if(strcmp(card_color, color) == 0){
+                sum += value;
+                // Ajout d'un log pour déboguer
+                printf("Joueur %d de l'équipe %d: carte %d vaut %d points\n", i, team_id, j, value);
+            }
+            printf("La carte %d du Joueur %d de l'équipe %d qui vaut %d points ne sera pas ajouteée car elle est de couleur %s et pas %s\n", j, i, team_id, value,card_color, color );
+        }
+    }
+    return sum;
+}
+
 /**
 *\brief evalue qui gagne le point
-*\param p1, p2, b, s1, s2 considere le jeu des joueuses pour donner le point
+*\param p1, p2, b, s1, s0 considere le jeu des joueuses pour donner le point
 */
 void apply_points(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0, int s1) {
     if (s0 == s1) {
@@ -227,8 +248,7 @@ int main() {
                 int second_bet = ask_gamble(players[t][p]);
                 set_slate(players[t][p], second_bet);
                  
-            }
-             
+            }  
         }
          
 
