@@ -119,7 +119,7 @@ void set_slate(player p, int n);
 
 // /!\ Tâche E.2
 /**
- * \brief remplace le pari de la joueuse par le pari de coouleur donné en entrée
+ * \brief remplace le pari de la joueuse par le pari de couleur donné en entrée
  * \param p une joueuse
  * \n le pari de la joueuse */
 
