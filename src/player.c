@@ -55,6 +55,12 @@ void free_player(player p) {
         free(p->ardoise);
     }
 
+    //TACHE E.2
+    // Ne pas libérer l'ardoise si c'est une chaîne littérale
+    if (p->ardoise_color != NULL && p->ardoise_color[0] != 'n' && p->ardoise_color[0] != 'r' && p->ardoise_color[0] != 'm') {
+        free(p->ardoise_color);
+    }
+
     for (int i = 0; i < indice; i++) {
         if (joueuses[i] == p) {
             // Décaler les suivantes
@@ -145,6 +151,7 @@ int get_slate(player p){
     return (strcmp(p->ardoise, "Victoire") == 0) ? 1 : 0;
 }
 
+//Tâche E.2 
 char get_slate_color(player p){
     if (p->ardoise_color == NULL) return 0;
     return p->ardoise_color;
@@ -157,6 +164,7 @@ void set_slate(player p, int n){
         p->ardoise = "Défaite";
 }
 
+//Tâche E.2 
 void set_slate_color(player p, char* c){
     if (strcmp(c, "noir"))
         p->ardoise = "n";
@@ -167,15 +175,17 @@ void set_slate_color(player p, char* c){
 }
 
 //Tâche E3
-
 void initialise_player_jetons (player p){ //on initialise le nombre de jetons à 20 et leur pari de jetons à 0
     p -> jetons = 20; 
     p -> current_bet = 0;
 }
 
+//Tâche E3
 int num_jetons(player p){
     return p->jetons;
 }
+
+//Tâche E3
 void pari_jetons (player p, int mise){
     if (mise <= p -> jetons || mise > 0){
         p -> current_bet = mise; 
@@ -186,6 +196,7 @@ void pari_jetons (player p, int mise){
     }
 }
 
+//Tâche E3
 void resolve_bet (player p, int victoire_reelle){
     if (victoire_reelle){
         p -> jetons += p -> current_bet *2; //si elle gagne elle remporte le double de sa mise

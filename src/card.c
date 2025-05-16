@@ -75,12 +75,21 @@ void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
 }
 
-// /!\ Nouvelles fonctions de la tâche E.2 
-char get_card_color(card c){
-    return (c->color);
+// /!\ tâche E.2 
+char* get_card_color(card c){
+    char co = c->color;
+    if(strcmp('n',co) == 0){
+        return 'noir';
+    }
+    if(strcmp('r',co) == 0){
+        return 'rouge';
+    }
+    if(strcmp('m',co) == 0){
+        return 'multicouleur';
+    }
 }
 
-// /!\ Nouvelles fonctions de la tâche E.2 
+// /!\ tâche E.2 
 void set_color(card c,char col){
     c->color = col;  //on modifie la valeur de la carte
 }

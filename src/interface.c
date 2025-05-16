@@ -20,7 +20,7 @@ void display_board(board b) {
             printf("Main (%d cartes): ", get_size_of_hand(p)); // Affiche le nombre de cartes dans la main
             for (int k = 0; k < get_size_of_hand(p); k++) {
                 card c = get_card_in_hand(p, k); // Récupère chaque carte dans la main
-                printf("[ID: %d, Valeur: %d] ", get_card_id(c), get_value(c)); // Affiche les détails de la carte
+                printf("[ID: %d, Valeur: %d Couleur: %s ] ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte (ajout tâche E.2)
             }
             printf("\nCartes jouées (%d cartes): ", get_number_of_played_cards(p)); // Affiche le nombre de cartes jouées
             for (int k = 0; k < get_number_of_played_cards(p); k++) {
