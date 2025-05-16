@@ -25,6 +25,14 @@ typedef struct card *card;
  */
 card create_card();
 
+// /!\ Tâche E.4
+/** \brief Crée une nouvelle carte spéciale (avec nom et description)
+ *  \param n Le nom de la carte
+ *  \param d La description de la carte
+ *  \return Une nouvelle carte */
+
+card create_special_card(char *n, char *d);
+
 /**
  * \brief Libère toute la mémoire allouée à la carte donnée en entrée.
  * \param c La carte à libérer.
@@ -75,5 +83,29 @@ char get_card_color(card c);
  * \param value La nouvelle couleur de la carte.
  */
 void set_color(card c,char col);
+
+// /!\ Tâche E.4
+/**
+ *  \brief Indique si la carte est une carte spéciale ou non
+ *  \param c La carte
+ *  \return 1 si la carte est spéciale, 0 sinon */
+
+int is_special_card(card c);
+
+// /!\ Tâche E.4
+/**
+ *  \brief Renvoie le nom de la carte spéciale
+ *  \param c La carte
+ *  \return Le nom de la carte si c'est une carte spéciale, NULL sinon */
+
+char* get_special_card_name(card c);
+
+// /!\ Tâche E.4
+/**
+ *  \brief Renvoie la description de la carte spéciale
+ *  \param c La carte
+ *  \return La description si c'est une carte spéciale, NULL sinon */
+
+char* get_special_card_description(card c);
 
 #endif // CARD_H
