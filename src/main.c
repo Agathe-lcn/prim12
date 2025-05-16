@@ -153,17 +153,18 @@ void apply_points(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0, 
         return;
     }
 
+    //Celui qui a le plus grand score est l'équipe gagnante
     int winning_team = (s0 > s1) ? 0 : 1;
     int losing_team = 1 - winning_team;
 
-    for (int i = 0; i < PLAYERS_PER_TEAM; i++) {
-        if (get_slate(players[winning_team][i]) == 1) {
+    for (int i = 0; i < PLAYERS_PER_TEAM; i++) {// on regarde pour chaque joueur de chaque équipe
+        if (get_slate(players[winning_team][i]) == 1) {//si le joueur i de l'équipe gagnante pari qu'il gagne 
             int current = get_score_of_team(b, winning_team);
-            set_score_of_team(b, winning_team, current + 1);
+            set_score_of_team(b, winning_team, current + 1);// alors l'équipe gagne un point 
         }
-        if (get_slate(players[losing_team][i]) == 0) {
+        if (get_slate(players[losing_team][i]) == 0) { //si le joueur i de l'équipe perdante pari qu'il perd
             int current = get_score_of_team(b, losing_team);
-            set_score_of_team(b, losing_team, current + 1);
+            set_score_of_team(b, losing_team, current + 1);// alors l'équipe perd un point
         }
     }
 }
