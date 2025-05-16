@@ -76,17 +76,12 @@ void set_value(card c,int value){
 }
 
 //  tâche E.2 
-char* get_card_color(card c){
+char get_card_color(card c){
     char co = c->color;
-    if(strcmp('n',co) == 0){
-        return 'noir';
+    if(strcmp('n',co) == 0 || strcmp('r',co) == 0 || strcmp('m',co) == 0){
+        return co;
     }
-    if(strcmp('r',co) == 0){
-        return 'rouge';
-    }
-    if(strcmp('m',co) == 0){
-        return 'multicouleur';
-    }
+  
 }
 
 // tâche E.2 
