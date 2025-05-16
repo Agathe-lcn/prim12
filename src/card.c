@@ -77,11 +77,7 @@ void set_value(card c,int value){
 
 //  tâche E.2 
 char get_card_color(card c){
-    char co = c->color;
-    if(strcmp('n',co) == 0 || strcmp('r',co) == 0 || strcmp('m',co) == 0){
-        return co;
-    }
-  
+    return c->color;
 }
 
 // tâche E.2 

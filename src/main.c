@@ -4,17 +4,15 @@
 #include <signal.h>
 #include <stdbool.h>
 #include <time.h>
+#include <string.h>
 
 #include "../include/board.h"
 #include "../include/player.h"
 #include "../include/card.h"
 #include "../include/interface.h"
+#include "../include/constantes.h"
 
 
-#define PLAYERS_PER_TEAM 2
-#define NUM_TEAMS 2
-#define NUM_TURNS 3
-#define INITIAL_CARDS 5
 
 /**
 *\brief permet d'arreter le jeu si le joueur le souhaite par l'envoi d'un signal
@@ -132,12 +130,12 @@ int sum_played_cards_by_color(board b, int team_id, char color){
             card c = get_played_card(p, j);
             int value = get_value(c);
             char card_color = get_card_color(c);
-            if(strcmp(card_color, color) == 0){
+            if(card_color == color){
                 sum += value;
                 // Ajout d'un log pour déboguer
                 printf("Joueur %d de l'équipe %d: carte %d vaut %d points\n", i, team_id, j, value);
             }
-            printf("La carte %d du Joueur %d de l'équipe %d qui vaut %d points ne sera pas ajouteée car elle est de couleur %s et pas %s\n", j, i, team_id, value,card_color, color );
+            printf("La carte %d du Joueur %d de l'équipe %d qui vaut %d points ne sera pas ajouteée car elle est de couleur %c et pas %c\n", j, i, team_id, value,card_color, color );
         }
     }
     return sum;
@@ -188,15 +186,15 @@ void apply_points_color(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], in
         pari_couleur = get_slate_color(players[0][i]);
 
         //on choisit alors les scores correspondnat au pari
-        if (strcmp(pari_couleur,'n' == 0)){
+        if (pari_couleur == 'n'){
             s0 = s0_n;
             s1 = s1_n;
         }
-        if (strcmp(pari_couleur,'r') == 0){
+        if (pari_couleur == 'r'){
             s0 = s0_r;
             s1 = s1_r;
         }
-        if (strcmp(pari_couleur,'m') == 0){
+        if (pari_couleur == 'm'){
             s0 = s0_m;
             s1 = s1_m;
         } 
@@ -210,15 +208,15 @@ void apply_points_color(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], in
 
         //on fait la même chose pour le joueur de l'équipe 1 
         pari_couleur = get_slate_color(players[1][i]);
-        if (strcmp(pari_couleur,'n' == 0)){
+        if (pari_couleur == 'n'){
             s0 = s0_n;
             s1 = s1_n;
         }
-        if (strcmp(pari_couleur,'r') == 0){
+        if (pari_couleur == 'r'){
             s0 = s0_r;
             s1 = s1_r;
         }
-        if (strcmp(pari_couleur,'m') == 0){
+        if (pari_couleur == 'm'){
             s0 = s0_m;
             s1 = s1_m;
         }
