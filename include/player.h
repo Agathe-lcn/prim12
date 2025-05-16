@@ -123,7 +123,7 @@ void set_slate(player p, int n);
  * \param p une joueuse
  * \n le pari de la joueuse */
 
- void set_slate_color(player p, char* c);
+ void set_slate_color(player p, char c);
 
  
 //Tâche E3

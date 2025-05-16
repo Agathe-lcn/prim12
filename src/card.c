@@ -75,24 +75,31 @@ void set_value(card c,int value){
     c-> value = value;  //on modifie la valeur de la carte
 }
 
-// /!\ Nouvelles fonctions de la tâche E.2 
-char get_card_color(card c){
-    return (c->color);
+//  tâche E.2 
+char* get_card_color(card c){
+    char co = c->color;
+    if(strcmp('n',co) == 0){
+        return 'noir';
+    }
+    if(strcmp('r',co) == 0){
+        return 'rouge';
+    }
+    if(strcmp('m',co) == 0){
+        return 'multicouleur';
+    }
 }
 
-// /!\ Nouvelles fonctions de la tâche E.2 
+// tâche E.2 
 void set_color(card c,char col){
     c->color = col;  //on modifie la valeur de la carte
 }
 
-// /!\ Nouvelles fonctions de la tâche E.4
-
+//  tâche E.4
 int is_special_card(card c) {
     return c->is_special;
 }
 
-// /!\ Nouvelles fonctions de la tâche E.4
-
+// tâche E.4
 char *get_special_card_name(card c) {
     if (c->is_special) {
         return c->n;
@@ -100,9 +107,7 @@ char *get_special_card_name(card c) {
     return NULL;
 }
 
-// /!\ Nouvelles fonctions de la tâche E.4
-
-
+// tâche E.4
 char *get_special_card_description(card c) {
     if (c->is_special) {
         return c->d;

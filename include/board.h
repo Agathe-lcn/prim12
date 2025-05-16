@@ -153,7 +153,9 @@ int est_premier(int n);
 
 void djibril_aurelien(board b, card c);
 
+
 void lucienne_pacave(board b, int team_id);
+
 void lawanda_gaydu(board b, int team_id, int player_id);
 void dimitri_watel(board b);
 
