@@ -31,7 +31,7 @@ card create_card();
  *  \param d La description de la carte
  *  \return Une nouvelle carte */
 
-card create_special_card(char *n, char *d);
+card create_special_card(char n, char d);
 
 /**
  * \brief Libère toute la mémoire allouée à la carte donnée en entrée.

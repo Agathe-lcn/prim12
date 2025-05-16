@@ -157,6 +157,10 @@ card ask_card_from_discarded(board b);
  
 player ask_target_player(player p, board b);
 
+/** 
+ *  \brief Demande à la joueuse de choisir une carte posée sur la table
+ *  \param  */
+
 
 void thuy_vo(card c);
 void david_roussel(card c);

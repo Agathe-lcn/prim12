@@ -262,15 +262,31 @@ int main() {
     // Initialiser les players ici (ils sont déjà déclarés globalement)
 
     // Créer un deck complet avec 4 cartes de chaque valeur (1-5)
-    card deck[20];
+    //TACHE E4 : on ajoute les cartes spéciales dans le deck
+    card deck[33];
     for (int i = 0; i < 20; i++) {
         deck[i] = create_card();
         set_value(deck[i], (i / 4) + 1); // 0-3 → 1, 4-7 → 2, 8-11 → 3, 12-15 → 4, 16-19 → 5
     }
+
+    deck[20]=create_special_card('Thuy Vo','Choisissez une carte posée ce tour-ci, elle devient un 1 rouge');
+    deck[21]=create_special_card('David Roussel','Choisissez une carte posée ce tour-ci, elle devient un 2 noir');
+    deck[22]=create_special_card('Abass Sagna','Choisissez une carte posée ce tour-ci, elle devient un 3 sans couleur');
+    deck[23]=create_special_card('Renaud Rioboo','Choisissez une carte posée ce tour-ci, elle devient un 4 rouge');
+    deck[24]=create_special_card('Kevin Goilard', 'Choisissez une carte posée ce tour-ci, elle devient un 5 noir');
+    deck[25]=create_special_card('Laurence Bourard', 'Inversez le pari de toutes les joueuses')
+    deck[26]=create_special_card('Vincent Fagnon', 'Les cartes de valeur 2 deviennent de valeur 5 et inversement');
+    deck[27]=create_special_card('Fetia Bannour','Retirez un tour du jeu');
+    deck[28]=create_special_card('Lucienne Pacave','CHoisissez une carte mise de côté et mettez là devant un adversaire avec les cartes qu il a joué ce tour-ci');
+    deck[29]=create_special_card('Lawanda Gaydu','Choisissez une carte mise de côté et mettez là devant vous avec les cartes que vous avez jouées ce tour-ci');
+    deck[30]=create_special_card('Dimitri Watel','La couleur de tous les paris est remplacée par noir');
+    deck[31]=create_special_card('Cyril Benezet','La couleur de tous les paris est remplacée par rouge');
+    deck[32]=create_special_card('Marie Szafranski','La couleur de tous les paris est remplacée par multicolore');
+
     
     // Mélanger le deck
-    for (int i = 0; i < 20; i++) {
-        int j = rand() % 20;
+    for (int i = 0; i < 33; i++) {
+        int j = rand() % 33;
         card temp = deck[i];
         deck[i] = deck[j];
         deck[j] = temp;
@@ -347,6 +363,15 @@ int main() {
                     card chosen = ask_card(pl);
                     play_card(pl, chosen);
                     remove_card_from_hand(pl, chosen); // Pour ne pas la rejouer
+
+                    //TACHE E4
+
+                    if (is_special_card(chosen)){
+
+                        if (get_special_card_name(chosen) == 'Thuy Vo'){
+                            void thuy_vo
+                        }
+                    }
                      
                 }
             }

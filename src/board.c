@@ -10,6 +10,8 @@ struct Board{
     card* cmdc; /** Cartes mises de côté */
     int* score; /** Score de chaque équipe  */
     int nb_card; /** Nombre de cartes mises de coté*/
+    card* cpslt;    /** Tableau des cartes posées sur la table */
+    int table;
 };
 
 /**
@@ -96,18 +98,13 @@ void add_team(board b){
     free(b->t);
     b->t = n_t;
 }
-
+lawanda_gaydu
 /**
  * \brief Retourne le nombre d'équipes.
  *
  * \param b : Le plateau de jeu.
  *
- * \return Le nombre d'équipes.
- */
-
-int get_number_of_teams(board b){
-    return b->nb_team;
-}
+ * \return Le nombre d'équipes.lawanda_gaydu
 
 /**
  * \brief Ajoute un joueur à une équipe donnée.
