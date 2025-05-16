@@ -240,8 +240,6 @@ int main() {
                 pari_jetons(p, mise);
             }
         }
-
-        
         
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
@@ -274,10 +272,6 @@ int main() {
 
         int score0 = sum_played_cards(plateau, 0);
         int score1 = sum_played_cards(plateau, 1);
-
-       
-
-
 
         printf("Équipe 0 a joué : %d points\n", score0);
         printf("Équipe 1 a joué : %d points\n", score1);
