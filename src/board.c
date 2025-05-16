@@ -301,3 +301,150 @@ void remove_out_of_game_card(board b, card c){
     }
 }
 
+
+// /!\ Nouvelles fonctions de la tâche E.4
+
+void thuy_vo(card c){
+    if (!(is_special_card(c))){
+        set_value(c,1);
+        set_color(c,'r');
+    }
+}
+
+void david_roussel(card c){
+    if (!(is_special_card(c))){
+        set_value(c,2);
+        set_value(c,'n');
+    }
+}
+
+void abass_sagna(card c){
+    if (!(is_special_card(c))){
+        set_value(c,3);
+        set_color(c,'m');
+    }
+}
+
+void renaud_rioboo(card c){
+    if (!(is_special_card(c))){
+        set_value(c,4);
+        set_color(c,'r');
+    }
+}
+
+void kevin_goilard(card c){
+    if (!(is_special_card(c))){
+        set_value(c,5);
+        set_color(c,'n');
+    }
+}
+
+void laurence_bourard(board b){
+    for (int i = 0; i < get_number_of_teams(b); i++) {
+        int nb_players = get_number_of_players_in_team(b, i);
+        for (int j = 0; j < nb_players; j++) {
+            player pl = get_player(b, i, j);
+            if (get_slate(pl) == 0) {
+                set_slate(pl, 1);
+            } else if (get_slate(pl) == 1) {
+                set_slate(pl, 0);
+            }
+        }
+    }
+}
+
+void vincent_fagnon(board b){
+    int nb_teams = get_number_of_teams(b);
+    for (int t = 0; t < nb_teams; t++) {
+        int nb_players = get_number_of_players_in_team(b, t);
+        for (int p = 0; p < nb_players; p++) {
+            player pl = get_player(b, t, p);
+            int hand_size = get_size_of_hand(pl);
+            for (int i = 0; i < hand_size; i++) {
+                card c = get_card_in_hand(pl, i);
+                int val = get_value(c);
+                if (val == 2) {
+                    set_value(c, 5);
+                } else if (val == 5) {
+                    set_value(c, 2);
+                }
+            }
+        }
+    }
+}
+
+int est_premier(int n){
+    if (n <= 1)
+        return 0;
+    for (int i = 2; i*i <= n; i++){
+        if (n%i == 0)
+            return 0;
+    }
+    return 1;
+}
+
+void lucienne_pacave(board b, int team_id){
+    int nb_out_cards = get_number_of_out_of_game_cards(b);
+    if (nb_out_cards == 0) return;
+
+    card c = get_out_of_game_card(b, 0);
+    remove_out_of_game_card(b, c);
+
+    for (int i = 0; i < get_number_of_teams(b); i++) {
+        if (i == team_id) continue;
+
+        int nb_players = get_number_of_players_in_team(b, i);
+        for (int j = 0; j < nb_players; j++) {
+            player adversaire = get_player(b, i, j);
+            
+            play_card(adversaire, c);
+            return;
+        }
+    }
+
+    add_out_of_game_card(b, c);
+}
+
+void lawanda_gaydu(board b, int team_id, int player_id){
+    int nb_out_cards = get_number_of_out_of_game_cards(b);
+    if (nb_out_cards == 0) return;
+
+    card c = get_out_of_game_card(b, 0);
+    remove_out_of_game_card(b, c);
+
+    player p = get_player(b, team_id, player_id);
+    play_card(p, c);
+}
+
+void dimitri_watel(board b){
+    int nb_teams = get_number_of_teams(b);
+    for (int i = 0; i < nb_teams; i++) {
+        int nb_players = get_number_of_players_in_team(b, i);
+        for (int j = 0; j < nb_players; j++) {
+            player current_player = get_player(b, i, j);
+            set_slate_color(current_player,'n');
+        }
+    }
+}
+
+void cyril_benezet(board b){
+    int nb_teams = get_number_of_teams(b);
+    for (int i = 0; i < nb_teams; i++) {
+        int nb_players = get_number_of_players_in_team(b, i);
+        for (int j = 0; j < nb_players; j++) {
+            player current_player = get_player(b, i, j);
+            set_slate_color(current_player,'r');
+        }
+    }
+}
+
+void marie_szafranski(board b){
+    int nb_teams = get_number_of_teams(b);
+    for (int i = 0; i < nb_teams; i++) {
+        int nb_players = get_number_of_players_in_team(b, i);
+        for (int j = 0; j < nb_players; j++) {
+            player current_player = get_player(b, i, j);
+            set_slate_color(current_player, 'm');
+        }
+    }
+}
