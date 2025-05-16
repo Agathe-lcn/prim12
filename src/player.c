@@ -165,13 +165,9 @@ void set_slate(player p, int n){
 }
 
 //Tâche E.2 
-void set_slate_color(player p, char* c){
-    if (strcmp(c, "noir"))
-        p->ardoise = "n";
-    if (strcmp(c, "rouge"))
-        p->ardoise = "r";
-    if (strcmp(c, "multicouleur"))
-        p->ardoise = "m";
+void set_slate_color(player p, char c){
+    if (strcmp(c, "n") == 0 || strcmp(c, "m")==0 || strcmp(c, "m")==0)
+        p->ardoise = c;
 }
 
 //Tâche E3
