@@ -223,9 +223,9 @@ void apply_points_color(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], in
             s1 = s1_m;
         }
 
-        if ((get_slate(players[1][i]) == 1 && s0>s1) || (get_slate(players[1][i]) == 0 && s0<s1)) {//si le joueur i de l'équipe gagnante pari qu'il gagne 
+        if ((get_slate(players[1][i]) == 1 && s0>s1) || (get_slate(players[1][i]) == 0 && s0<s1)) { 
             int current = get_score_of_team(b, 0);
-            set_score_of_team(b, 1, current + 1);// alors l'équipe gagne un point 
+            set_score_of_team(b, 1, current + 1); 
         }
     }
 }
