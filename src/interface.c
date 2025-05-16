@@ -20,14 +20,15 @@ void display_board(board b) {
             printf("Main (%d cartes): ", get_size_of_hand(p)); // Affiche le nombre de cartes dans la main
             for (int k = 0; k < get_size_of_hand(p); k++) {
                 card c = get_card_in_hand(p, k); // Récupère chaque carte dans la main
-                printf("[ID: %d, Valeur: %d Couleur: %s ] ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte (ajout tâche E.2)
+                printf("[ID: %d, Valeur: %d Couleur: %s] ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte (ajout tâche E.2)
             }
             printf("\nCartes jouées (%d cartes): ", get_number_of_played_cards(p)); // Affiche le nombre de cartes jouées
             for (int k = 0; k < get_number_of_played_cards(p); k++) {
                 card c = get_played_card(p, k); // Récupère chaque carte jouée
-                printf("[ID: %d, Valeur: %d] ", get_card_id(c), get_value(c)); // Affiche les détails de la carte jouée
+                printf("[ID: %d, Valeur: %d, Couleur: %s] ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte jouée (ajout tâche E.2)
             }
             printf("\nPari: %d\n", get_slate(p)); // Affiche le pari de la joueuse
+            printf("\nPari: %d\n", get_slate_color(p)); // Tâche E.2 : Affiche le pari de couleur de la joueuse
         }
     }
     printf(" =======================\n");
@@ -46,6 +47,22 @@ int ask_gamble(player p) {
         while (getchar() != '\n'); // Nettoie le buffer d'entrée
     }
     set_slate(p, gamble); // Enregistre le pari de la joueuse
+    return gamble; // Retourne le pari
+}
+
+/**
+ * \brief Demande à la joueuse de donner son pari et renvoie un entier encodant ce pari.
+ * \param p La joueuse à qui demander le pari.
+ * \return Le pari de la joueuse encodé en entier.
+ */
+int ask_gamble_color(player p) {
+    char gamble;
+    printf("Joueuse %d, entrez votre pari de couleur (n pour noir, r pour rouge, ou m pour multicolore) : ", get_player_id(p)); // Demande à la joueuse d'entrer son pari de couleur
+    while (scanf("%c", &gamble) != 1 || (strcmp(gamble,'n') != 0 && strcmp(gamble,'r') != 0 && strcmp(gamble,'m') != 0)) { // Vérifie que l'entrée est n ou r ou m 
+        printf("Entrée invalide. Veuillez entrer n pour noir, r pour rouge, ou m pour multicolore : ");
+        while (getchar() != '\n'); // Nettoie le buffer d'entrée
+    }
+    set_slate_color(p, gamble); // Enregistre le pari de la joueuse
     return gamble; // Retourne le pari
 }
 
