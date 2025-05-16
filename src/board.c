@@ -304,42 +304,85 @@ void remove_out_of_game_card(board b, card c){
 
 // /!\ Nouvelles fonctions de la tâche E.4
 
-void thuy_vo(card c){
+int get_number_of_discarded_cards(board b){
+    return b->nb_card;
+}
+
+card ask_card_from_discarded(board b) {
+    int n = get_number_of_discarded_cards(b);
+    int i = -1;
+    do {
+        printf("Choisissez une carte parmi les mises de côté (index entre 0 et %d) : ", n - 1);
+        scanf("%d", &i);
+    } while (i < 0 || i >= n);
+
+    return get_out_of_game_card(b, i);
+}
+
+player ask_target_player(player p, board b) {
+    int nb_teams = get_number_of_teams(b);
+    int id_p = get_player_id(p);
+    int index = 0;
+
+    printf("Choisissez une joueuse à cibler :\n");
+
+    player potential_targets[2];
+    for (int t = 0; t < nb_teams; t++) {
+        int nb_players = get_number_of_players_in_team(b, t);
+        for (int j = 0; j < nb_players; j++) {
+            player target = get_player(b, t, j);
+            if (get_player_id(target) != id_p) {
+                printf("%d : Joueuse %d (équipe %d)\n", index, get_player_id(target), t);
+                potential_targets[index++] = target;
+            }
+        }
+    }
+
+    int choice = -1;
+    do {
+        printf("Entrez le numéro de la joueuse à cibler (entre 0 et %d) : ", index - 1);
+        scanf("%d", &choice);
+    } while (choice < 0 || choice >= index);
+
+    return potential_targets[choice];
+}
+
+void thuy_vo(card c){   //la carte c devient un 1 rouge
     if (!(is_special_card(c))){
         set_value(c,1);
         set_color(c,'r');
     }
 }
 
-void david_roussel(card c){
+void david_roussel(card c){     //la carte c devient un 2 noir
     if (!(is_special_card(c))){
         set_value(c,2);
         set_value(c,'n');
     }
 }
 
-void abass_sagna(card c){
+void abass_sagna(card c){      //la carte c devient un 3 sans couleur
     if (!(is_special_card(c))){
         set_value(c,3);
         set_color(c,'m');
     }
 }
 
-void renaud_rioboo(card c){
+void renaud_rioboo(card c){     //la carte c devient un 4 rouge
     if (!(is_special_card(c))){
         set_value(c,4);
         set_color(c,'r');
     }
 }
 
-void kevin_goilard(card c){
+void kevin_goilard(card c){     //la carte c devient un 5 noir
     if (!(is_special_card(c))){
         set_value(c,5);
         set_color(c,'n');
     }
 }
 
-void laurence_bourard(board b){
+void laurence_bourard(board b){     //les paris des joueuses sont inversés
     for (int i = 0; i < get_number_of_teams(b); i++) {
         int nb_players = get_number_of_players_in_team(b, i);
         for (int j = 0; j < nb_players; j++) {
@@ -353,7 +396,7 @@ void laurence_bourard(board b){
     }
 }
 
-void vincent_fagnon(board b){
+void vincent_fagnon(board b){   //les cartes de valeur 2 deviennent des cartes de valeur 5 et inversement
     int nb_teams = get_number_of_teams(b);
     for (int t = 0; t < nb_teams; t++) {
         int nb_players = get_number_of_players_in_team(b, t);
@@ -373,17 +416,12 @@ void vincent_fagnon(board b){
     }
 }
 
-int est_premier(int n){
-    if (n <= 1)
-        return 0;
-    for (int i = 2; i*i <= n; i++){
-        if (n%i == 0)
-            return 0;
-    }
-    return 1;
+int fetia_bannour(int nb_tours){   //retire un tour du jeu
+    nb_tours--;
+    return nb_tours;
 }
 
-void lucienne_pacave(board b, int team_id){
+void lucienne_pacave(board b, int team_id){     //met une carte mise de côté devant un adversaire
     int nb_out_cards = get_number_of_out_of_game_cards(b);
     if (nb_out_cards == 0) return;
 
@@ -405,7 +443,7 @@ void lucienne_pacave(board b, int team_id){
     add_out_of_game_card(b, c);
 }
 
-void lawanda_gaydu(board b, int team_id, int player_id){
+void lawanda_gaydu(board b, int team_id, int player_id){    //met une carte mise de côté devant la joueuse qui a joué la carte spéciale
     int nb_out_cards = get_number_of_out_of_game_cards(b);
     if (nb_out_cards == 0) return;
 
@@ -416,7 +454,7 @@ void lawanda_gaydu(board b, int team_id, int player_id){
     play_card(p, c);
 }
 
-void dimitri_watel(board b){
+void dimitri_watel(board b){    //la couleur de tous les paris est remplacée par noir
     int nb_teams = get_number_of_teams(b);
     for (int i = 0; i < nb_teams; i++) {
         int nb_players = get_number_of_players_in_team(b, i);
@@ -427,7 +465,7 @@ void dimitri_watel(board b){
     }
 }
 
-void cyril_benezet(board b){
+void cyril_benezet(board b){     //la couleur de tous les paris est remplacée par rouge
     int nb_teams = get_number_of_teams(b);
     for (int i = 0; i < nb_teams; i++) {
         int nb_players = get_number_of_players_in_team(b, i);
@@ -438,7 +476,7 @@ void cyril_benezet(board b){
     }
 }
 
-void marie_szafranski(board b){
+void marie_szafranski(board b){     //la couleur de tous les paris est remplacée par multicolore
     int nb_teams = get_number_of_teams(b);
     for (int i = 0; i < nb_teams; i++) {
         int nb_players = get_number_of_players_in_team(b, i);

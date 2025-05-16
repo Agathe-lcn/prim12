@@ -135,6 +135,29 @@ void remove_out_of_game_card(board b, card c);
 
 // /!\ Tâche E.4
 
+/**
+ * \brief renvoie le nombre de cartes mises de côté par de la joueuse
+ * \param p une joueuse
+ * \return le nombre de cartes mises de côté de la joueuse */
+
+ int get_number_of_discarded_cards(board b);
+
+ /**
+ *  \brief Demande à la joueuse de choisir une carte parmi les cartes mises de côté
+ *  \param p La joueuse qui choisit
+ *  \return La carte choisie */
+
+card ask_card_from_discarded(board b);
+
+ /**
+  *  \brief Demande à la joueuse de choisir une autre joueuse parmi les adversaires
+  *  \param p La joueuse qui choisir
+  *  \param b Le plateau pour accéder aux équipes
+  *  \return La joueuse ciblée */
+ 
+player ask_target_player(player p, board b);
+
+
 void thuy_vo(card c);
 void david_roussel(card c);
 void abass_sagna(card c);
@@ -144,18 +167,9 @@ void kevin_goilard(card c);
 void laurence_bourard(board b);
 void vincent_fagnon(board b);
 
-/**
- *  \brief Teste si n est un nombre premier ou pas
- *  \param n Le nombre
- *  \return 1 si n est premier, 0 sinon */
-
-int est_premier(int n);
-
-void djibril_aurelien(board b, card c);
-
+int fetia_bannour(int nb_tours);
 
 void lucienne_pacave(board b, int team_id);
-
 void lawanda_gaydu(board b, int team_id, int player_id);
 void dimitri_watel(board b);
 
