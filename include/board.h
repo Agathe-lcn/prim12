@@ -159,7 +159,7 @@ void fetia_banoum(board b);
 void christophe_mouilleron(board b);
 void djibril_aurelien(board b, card c);
 
-void lucienne_pacave(board b, int team_idn int player_id);
+void lucienne_pacave(board b, int team_idn, int player_id);
 void lawanda_gaydu(board b, int team_id, int player_id);
 void mathilde_mouquet(board b);
 void dimitri_watel(board b);
