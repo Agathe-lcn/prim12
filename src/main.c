@@ -169,6 +169,67 @@ void apply_points(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0, 
     }
 }
 
+//Tâche E.2
+/**
+*\brief evalue qui gagne le point
+*\param p1, p2, b, s1, s0 considere le jeu des joueuses pour donner le point
+*/
+void apply_points_color(board b, player players[NUM_TEAMS][PLAYERS_PER_TEAM], int s0_n, int s0_r, int s0_m, int s1_n, int s1_r, int s1_m) {
+    if (s0_n == s1_n && s0_r == s1_r) {
+        display_message("Égalité : aucun point distribué.\n");
+        return;
+    }
+
+    int s0,s1;
+    char pari_couleur;
+
+    for (int i = 0; i < PLAYERS_PER_TEAM; i++) {// on regarde pour chaque joueur de chaque équipe
+        // on enregistre le pari de couleur du player de l'équipe 0
+        pari_couleur = get_slate_color(players[0][i]);
+
+        //on choisit alors les scores correspondnat au pari
+        if (strcmp(pari_couleur,'n' == 0)){
+            s0 = s0_n;
+            s1 = s1_n;
+        }
+        if (strcmp(pari_couleur,'r') == 0){
+            s0 = s0_r;
+            s1 = s1_r;
+        }
+        if (strcmp(pari_couleur,'m') == 0){
+            s0 = s0_m;
+            s1 = s1_m;
+        } 
+
+        //si le score est supérieur à celui de l'autre équipe et qu'il a parié victoire alors il gagne un point 
+        //et inversement
+        if ((get_slate(players[0][i]) == 1 && s0>s1) || (get_slate(players[0][i]) == 0 && s0<s1)) {
+            int current = get_score_of_team(b, 0);
+            set_score_of_team(b, 0, current + 1); 
+        }
+
+        //on fait la même chose pour le joueur de l'équipe 1 
+        pari_couleur = get_slate_color(players[1][i]);
+        if (strcmp(pari_couleur,'n' == 0)){
+            s0 = s0_n;
+            s1 = s1_n;
+        }
+        if (strcmp(pari_couleur,'r') == 0){
+            s0 = s0_r;
+            s1 = s1_r;
+        }
+        if (strcmp(pari_couleur,'m') == 0){
+            s0 = s0_m;
+            s1 = s1_m;
+        }
+
+        if ((get_slate(players[1][i]) == 1 && s0>s1) || (get_slate(players[1][i]) == 0 && s0<s1)) {//si le joueur i de l'équipe gagnante pari qu'il gagne 
+            int current = get_score_of_team(b, 0);
+            set_score_of_team(b, 1, current + 1);// alors l'équipe gagne un point 
+        }
+    }
+}
+
 /**
 *\brief les cartes jouees sont mises de cote
 *\param b, p le plateau et le joueur 
@@ -293,17 +354,20 @@ int main() {
         }
          
 
-        int score0 = sum_played_cards(plateau, 0);
-        int score1 = sum_played_cards(plateau, 1);
+        int score0_n = sum_played_cards_by_color(plateau, 0,'n');//Tâche E.2
+        int score1_n = sum_played_cards_by_color(plateau, 1,'n');//Tâche E.2
 
-       
+        int score0_r = sum_played_cards_by_color(plateau, 0,'r');//Tâche E.2
+        int score1_r = sum_played_cards_by_color(plateau, 1,'r');//Tâche E.2
+
+        int score0_m = score0_n + score0_r ;//Tâche E.2
+        int score1_m = score1_n + score1_r ;//Tâche E.2      
 
 
+        printf("Équipe 0 a joué : %d noir et %d rouge donc %d points\n", score0_n, score0_r, score0_m);//Tâche E.2
+        printf("Équipe 1 a joué : %d noir et %d rouge donc %d points\n", score1_n, score1_r, score1_m);//Tâche E.2
 
-        printf("Équipe 0 a joué : %d points\n", score0);
-        printf("Équipe 1 a joué : %d points\n", score1);
-
-        apply_points(plateau, players, score0, score1);
+        apply_points_color(plateau, players, score0_n, score0_r, score0_m, score1_n, score1_r, score1_m);////Tâche E.2
 
         for (int t = 0; t < NUM_TEAMS; t++) {
             for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
