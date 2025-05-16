@@ -133,4 +133,38 @@ card get_out_of_game_card(board b, int card_index);
 void remove_out_of_game_card(board b, card c);
 
 
+// /!\ Tâche E.4
+/** 
+ *  \brief Applique l'effet d'une carte spéciale
+ *  \param b Le plateau
+ *  \param c La carte spéciale
+ *  \param team_id L'équipe qui joue la carte
+ *  \param player_id L'indice de la joueuse qui joue la carte */
+
+void apply_special_card_effect(board b, card c, int team_id, int player_id);
+
+
+void thuy_vo(board b, card c);
+void david_roussel(board b, card c);
+void abass_sagna(board b, card c);
+void renaud_rioboo(board b, card c);
+
+void kevin_goilard(board b, card c);
+void laurence_bourard(board b);
+void anne_laure_ligozat(board b);
+void vincent_fagnon(board b);
+
+void valentin_honore(board b);
+void fetia_banoum(board b);
+void christophe_mouilleron(board b);
+void djibril_aurelien(board b, card c);
+
+void lucienne_pacave(board b, int team_idn int player_id);
+void lawanda_gaydu(board b, int team_id, int player_id);
+void mathilde_mouquet(board b);
+void dimitri_watel(board b);
+
+void cyril_benezet(board b);
+void marie_szafranski(board b);
+
 #endif
