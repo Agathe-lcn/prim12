@@ -132,7 +132,7 @@ double** P_approx_1(int n){
  * @details cette fonction initialise le générateur de nombres aléatoires, appelle la fonction P_approx_1, et affiche les résultats
  * @return 0 pour indiquer que le programme s'est terminé avec succès
  */
-
+/*
 int main(){
     //on initialise le générateur
     srand(time(NULL));
@@ -143,3 +143,4 @@ int main(){
 
     return 0;
 }
+    */
