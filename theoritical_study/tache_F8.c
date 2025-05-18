@@ -162,3 +162,35 @@ int best_response_J2(int i, int j, int p_1) {
     
     return (e0 >= e1) ? 0 : 1;
 }
+
+/**
+ * @brief Calcule l'équilibre de Nash pour le jeu
+ * 
+ * Cette fonction calcule l'équilibre de Nash pour le jeu. Elle renvoie les stratégies optimales pour J1 et J2.
+ *
+ * @param i la première carte dans la main de J1
+ * @param j la seconde carte dans la main de J1
+ * @return un tableau contenant les stratégies optimales pour J1 et J2
+ */
+
+ int* Nash(int i, int j) {
+    static int result[2]; // tableau statique pour conserver les valeurs après la fin de la fonction
+    int p0 = 0;  // la stratégie initiale de J1
+    int q0 = 0;  // la stratégie initiale de J2
+    int p1 = 1;
+    int q1 = 1;
+    
+    while (p0 != p1 || q0 != q1) {
+        p1 = p0;
+        q1 = q0;
+        
+        p0 = best_response_J1(i, j, q1);
+        q0 = best_response_J2(i, j, p0);
+        
+    }
+    
+    result[0] = p0;
+    result[1] = q0;
+    
+    return result;
+}
