@@ -3,7 +3,15 @@
 #include <time.h>
 #include "tache_C6.c"
 
-
+/**
+ * @brief Simule une première manche avec stratégies mixtes.
+ * 
+ * @param i    première carte de J1
+ * @param j    deuxième carte de J1
+ * @param p_1  1 si J1 parie Victoire, sinon 0
+ * @param q_1  1 si J2 parie Victoire, sinon 0
+ * @return  gains simulés au premier tour sachant i,j, p_1, q_1
+ */
 int* manche_1(int i,int j, int p_1, int q_1){
 
     // tableau des gains qui sera retourné
@@ -12,27 +20,14 @@ int* manche_1(int i,int j, int p_1, int q_1){
     gain[1] = 0;
     //main du joueur 2 
     int* main2 = main_J2(i,j);
-    //printf("main2 = (%d,%d)\n",main2[0],main2[1]);
     // cartes qui seront jouées par chaque équipe en fonction des paris 
     int carte_J1, carte_J2;;
 
-    //si le joueur 1 a parié défaite, il jouera sa carte la plus basse et inversement 
-    if (p_1 == 0){
-        carte_J1 = i;
-    }
-    else{
-        carte_J1 = j;
-    }
+    // Choix des cartes en fonction des paris
+    int carte1 = (p_1 == 1 ? j : i);
+    int carte2 = (q_1 == 1 ? main2[1] : main2[0]);
 
-    //il en est de même pour le joueur 2
-    if (q_1 == 0){
-        carte_J2 = main2[0];
-    }
-    else{
-        carte_J2 = main2[1];
-    }
-
-
+    //Attribution des points
     if (carte_J1 > carte_J2) {
         // Victoire équipe J1
         if (p_1 == 1) gain[0]++; // J1 a parié V
@@ -48,8 +43,17 @@ int* manche_1(int i,int j, int p_1, int q_1){
     return gain;
 }
 
+/**
+ * @brief Approxime la distribution des gains (G1,G2) sur n simulations en stratégie pure.
+ * 
+ * @param i    carte i de J1
+ * @param j    carte j de J1
+ * @param p_1  pari du joueur 1
+ * @param q_1  pari du Joueur 2
+ * @param n    nombre de simulations
+ * @return  fréquences de chaque gain possible (G1,G2)
+ */
 double** P_approx_G1(int i,int j,int p_1,int q_1,int n){
-
     // Initialisation du tableau 
     double** prop = malloc(2*sizeof(double*));
     for(int a = 0; a<2; a++){
@@ -67,6 +71,7 @@ double** P_approx_G1(int i,int j,int p_1,int q_1,int n){
         free(gain);
     }
 
+    /*Affichage
     printf("\n");
     for (int a=0; a<2; a++){
         for(int b=0; b<2; b++){
@@ -74,15 +79,26 @@ double** P_approx_G1(int i,int j,int p_1,int q_1,int n){
         }
         printf("\n");
     }
-
+    */
     return prop;
 }
 
 
+/**
+ * @brief Espérance du gain du joueur 1 en stratégie pure.
+ * * 
+ * @param i    carte i de J1
+ * @param j    carte j de J1
+ * @param p_1  pari du joueur 1
+ * @param q_1  pari du Joueur 2
+ * @param n    nombre de simulations
+ * @return  Espérance du gain du joueur 1
+ */
 double E_approx_G1_J1(int i,int j,int p_1,int q_1,int n){
     double** prop = P_approx_G1(i,j,p_1,q_1,n);
     double res = (prop[1][0] + prop[1][1])/(double)n;
 
+    //on libère la place en mémoire
     for(int a=0; a<2; a++) {
         free(prop[a]);
     }
@@ -91,10 +107,21 @@ double E_approx_G1_J1(int i,int j,int p_1,int q_1,int n){
     return res;
 }
 
+/**
+ * @brief Espérance du gain du joueur 2 en stratégie pure.
+ * * 
+ * @param i    carte i de J1
+ * @param j    carte j de J1
+ * @param p_1  pari du joueur 1
+ * @param q_1  pari du Joueur 2
+ * @param n    nombre de simulations
+ * @return  Espérance du gain du joueur 2
+ */
 double E_approx_G1_J2(int i, int j,int p_1, int q_1,int n){
     double** prop = P_approx_G1(i,j,p_1,q_1,n);
     double res = (prop[0][1] + prop[1][1])/(double)n;
 
+    //on libère la place en mémoire
     for(int a=0; a<2; a++) {
         free(prop[a]);
     }
