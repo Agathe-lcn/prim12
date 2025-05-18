@@ -141,4 +141,5 @@ int main(){
     printf("espérance de la Joueuse 1 : %lf \n", E_approx_G1_J1(i,j,p_1,q_1,n));
     printf("espérance de la Joueuse 2 : %lf \n", E_approx_G1_J2(i,j,p_1,q_1,n));
     
+    return 0;
 }
