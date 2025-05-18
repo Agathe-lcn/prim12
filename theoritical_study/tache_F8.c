@@ -57,3 +57,17 @@ double E_G1_J1_mixte(int i, int j, int p_1, int q_1){
 
     return e;
 }
+
+
+double P_G1_J2_mixte(int i, int j, int p_1, int q_1){
+    double e = 0.0;
+
+    int cartes[4] = [0,2,2,2]; //on crée un tableau qui contient le nombre de cartes restantes qui ont pour valeur l'indice dans le tableau (par exemple, il y a 2 cartes de valeur 2)
+    cartes[i]--;    //on supprime les cartes dans la main de J1 du tableau des cartes restantes
+    cartes[j]--;
+
+    double** main2 = malloc(3*sizeof(double*)); //on crée un tableau de tableaux pour stocker les probabilités des mains possibles de J2
+    for (int k = 0; k < 3; k++){
+        main2[k] = malloc(3*sizeof(double));
+    }
+}
