@@ -9,7 +9,7 @@
  * en fonction des cartes dans la main de J1 et des stratégies des deux joueuses
  *
  * @param i la première carte dans la main de J1
- * @param j la seconde carte dans la main de J2
+ * @param j la seconde carte dans la main de J1
  * @param p_1 la stratégie de J1
  * @param q_1 la stratégie de J2
  * @return l'espérance théorique de G1
@@ -72,7 +72,7 @@ double E_G1_J1_mixte(int i, int j, int p_1, int q_1){
  * en fonction des cartes dans la main de J1 et des stratégies des deux joueuses
  *
  * @param i la première carte dans la main de J1
- * @param j la seconde carte dans la main de J2
+ * @param j la seconde carte dans la main de J1
  * @param p_1 la stratégie de J1
  * @param q_1 la stratégie de J2
  * @return l'espérance théorique de G2
@@ -133,10 +133,10 @@ double P_G1_J2_mixte(int i, int j, int p_1, int q_1){
 /**
  * @brief Calcule la meilleure réponse de J1 étant donnée la stratégie de J2
  * 
- * @param i Première carte de J1
- * @param j Seconde carte de J1
- * @param q_1 Stratégie de J2 (0: jouer la première carte, 1: jouer la seconde)
- * @return int La meilleure stratégie p_1 pour J1 (0 ou 1)
+ * @param i la première carte dans la main de J1
+ * @param j la seconde carte dans la main de J1
+ * @param q_1 la stratégie de J2
+ * @return la meilleure stratégie p_1 pour J1
  */
 
 int best_response_J1(int i, int j, int q_1) {
@@ -144,5 +144,21 @@ int best_response_J1(int i, int j, int q_1) {
     
     double e1 = E_G1_J1_mixte(i, j, 1, q_1);    //espérence pour p_1 = 1
 
+    return (e0 >= e1) ? 0 : 1;
+}
+
+/**
+ * @brief Calcule la meilleure réponse de J2 étant donnée la stratégie de J1
+ * 
+ * @param i la première carte dans la main de J2
+ * @param j la seconde carte dans la main de J2
+ * @param p_1 la stratégie de J1
+ * @return la meilleure stratégie q_1 pour J2
+ */
+int best_response_J2(int i, int j, int p_1) {
+    double e0 = P_G1_J2_mixte(i, j, p_1, 0);    //espérence pour q_1 = 0
+    
+    double e1 = P_G1_J2_mixte(i, j, p_1, 1);    //espérence pour q_1 = 1
+    
     return (e0 >= e1) ? 0 : 1;
 }
