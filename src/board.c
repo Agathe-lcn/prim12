@@ -98,13 +98,13 @@ void add_team(board b){
     free(b->t);
     b->t = n_t;
 }
-lawanda_gaydu
+
 /**
  * \brief Retourne le nombre d'équipes.
  *
  * \param b : Le plateau de jeu.
  *
- * \return Le nombre d'équipes.lawanda_gaydu
+ * \return Le nombre d'équipes.
 
 /**
  * \brief Ajoute un joueur à une équipe donnée.

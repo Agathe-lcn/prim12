@@ -249,6 +249,34 @@ void collect_played_cards(board b, player p) {
     // Ne pas avoir de deuxième boucle - les cartes sont déjà retirées
 }
 
+//// Tache E.4 
+
+/**
+ * \brief Demande à l'utilisateur de choisir une carte à jouer
+ * \param b Le plateau de jeu
+ * \return La carte choisie par l'utilisateur
+ */
+
+card ask_target_card(board b) {
+    printf("Choisissez une carte à cibler :\n");
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            player pl = get_player(b, t, p);
+            for (int i = 0; i < get_number_of_played_cards(pl); i++) {
+                card c = get_played_card(pl, i);
+                printf("Équipe %d, Joueur %d: Carte %d (Valeur: %d, Couleur: %c)\n",
+                       t, p, i, get_value(c), get_card_color(c));
+            }
+        }
+    }
+    
+    int team, player, card_idx;
+    printf("Entrez l'équipe, le joueur et l'index de la carte (ex: 0 1 2): ");
+    scanf("%d %d %d", &team, &player, &card_idx);
+    
+    return get_played_card(get_player(b, team, player), card_idx);
+}
+
 
 int main() {
     srand(time(NULL)); 
@@ -267,19 +295,19 @@ int main() {
         set_value(deck[i], (i / 4) + 1); // 0-3 → 1, 4-7 → 2, 8-11 → 3, 12-15 → 4, 16-19 → 5
     }
 
-    deck[20]=create_special_card('Thuy Vo','Choisissez une carte posée ce tour-ci, elle devient un 1 rouge');
-    deck[21]=create_special_card('David Roussel','Choisissez une carte posée ce tour-ci, elle devient un 2 noir');
-    deck[22]=create_special_card('Abass Sagna','Choisissez une carte posée ce tour-ci, elle devient un 3 sans couleur');
-    deck[23]=create_special_card('Renaud Rioboo','Choisissez une carte posée ce tour-ci, elle devient un 4 rouge');
-    deck[24]=create_special_card('Kevin Goilard', 'Choisissez une carte posée ce tour-ci, elle devient un 5 noir');
-    deck[25]=create_special_card('Laurence Bourard', 'Inversez le pari de toutes les joueuses')
-    deck[26]=create_special_card('Vincent Fagnon', 'Les cartes de valeur 2 deviennent de valeur 5 et inversement');
-    deck[27]=create_special_card('Fetia Bannour','Retirez un tour du jeu');
-    deck[28]=create_special_card('Lucienne Pacave','CHoisissez une carte mise de côté et mettez là devant un adversaire avec les cartes qu il a joué ce tour-ci');
-    deck[29]=create_special_card('Lawanda Gaydu','Choisissez une carte mise de côté et mettez là devant vous avec les cartes que vous avez jouées ce tour-ci');
-    deck[30]=create_special_card('Dimitri Watel','La couleur de tous les paris est remplacée par noir');
-    deck[31]=create_special_card('Cyril Benezet','La couleur de tous les paris est remplacée par rouge');
-    deck[32]=create_special_card('Marie Szafranski','La couleur de tous les paris est remplacée par multicolore');
+    deck[20]=create_special_card("Thuy Vo","Choisissez une carte posée ce tour-ci, elle devient un 1 rouge");
+    deck[21]=create_special_card("David Roussel","Choisissez une carte posée ce tour-ci, elle devient un 2 noir");
+    deck[22]=create_special_card("Abass Sagna","Choisissez une carte posée ce tour-ci, elle devient un 3 sans couleur");
+    deck[23]=create_special_card("Renaud Rioboo","Choisissez une carte posée ce tour-ci, elle devient un 4 rouge");
+    deck[24]=create_special_card("Kevin Goilard", "Choisissez une carte posée ce tour-ci, elle devient un 5 noir");
+    deck[25]=create_special_card("Laurence Bourard", "Inversez le pari de toutes les joueuses");
+    deck[26]=create_special_card("Vincent Fagnon", "Les cartes de valeur 2 deviennent de valeur 5 et inversement");
+    deck[27]=create_special_card("Fetia Bannour","Retirez un tour du jeu");
+    deck[28]=create_special_card("Lucienne Pacave","CHoisissez une carte mise de côté et mettez là devant un adversaire avec les cartes qu il a joué ce tour-ci");
+    deck[29]=create_special_card("Lawanda Gaydu","Choisissez une carte mise de côté et mettez là devant vous avec les cartes que vous avez jouées ce tour-ci");
+    deck[30]=create_special_card("Dimitri Watel","La couleur de tous les paris est remplacée par noir");
+    deck[31]=create_special_card("Cyril Benezet","La couleur de tous les paris est remplacée par rouge");
+    deck[32]=create_special_card("Marie Szafranski","La couleur de tous les paris est remplacée par multicolore");
 
     
     // Mélanger le deck
@@ -365,9 +393,66 @@ int main() {
                     //TACHE E4
 
                     if (is_special_card(chosen)){
+                        char* nom_carte = get_special_card_name(chosen);
 
-                        if (get_special_card_name(chosen) == 'Thuy Vo'){
-                            void thuy_vo
+                        if (strcmp(nom_carte, "Thuy Vo") == 0){
+                            card cible = ask_target_card(plateau);     //demander quelle carte modifier
+                            thuy_vo(cible);
+                        }
+
+                        else if (strcmp(nom_carte, "David Roussel") == 0) {
+                            card cible = ask_target_card(plateau);     //demander quelle carte modifier
+                            david_roussel(cible);
+                        }
+
+                        else if (strcmp(nom_carte, "Abass Sagna") == 0) {
+                            card cible = ask_target_card(plateau);     //demander quelle carte modifier
+                            abass_sagna(cible);
+                        }
+
+                        else if (strcmp(nom_carte, "Renaud Rioboo") == 0) {
+                            card cible = ask_target_card(plateau);     //demander quelle carte modifier
+                            renaud_rioboo(cible);
+                        }
+
+                        else if (strcmp(nom_carte, "Kevin Goilard") == 0) {
+                            card cible = ask_target_card(plateau);     //demander quelle carte modifier
+                            kevin_goilard(cible);
+                        }
+
+                        else if (strcmp(nom_carte, "Laurence Bourard") == 0) {
+                            laurence_bourard(plateau);
+                        }
+
+                        else if (strcmp(nom_carte, "Vincent Fagnon") == 0) {
+                            vincent_fagnon(plateau);
+                        }
+
+                        else if (strcmp(nom_carte, "Fetia Bannour") == 0) {
+                            tour = fetia_bannour(tour);
+                        }
+
+                        else if (strcmp(nom_carte, "Lucienne Pacave") == 0) {
+                            int team_id = t;
+                            lucienne_pacave(plateau, team_id);
+                        }
+
+                        else if (strcmp(nom_carte, "Lawanda Gaydu") == 0) {
+                            int team_id = t;
+                            int player_id = p;
+                            lawanda_gaydu(plateau, team_id, player_id);
+                        }
+
+                        else if (strcmp(nom_carte, "Dimitri Watel") == 0) {
+                            dimitri_watel(plateau);
+                        }
+
+                        else if (strcmp(nom_carte, "Cyril Benezet") == 0) {
+                            cyril_benezet(plateau);
+                        }
+
+                        else if (strcmp(nom_carte, "Marie Szafranski") == 0) {
+                            marie_szafranski(plateau);
                         }
                     }
                      

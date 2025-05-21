@@ -10,8 +10,8 @@ struct card{
     //je choisis que la couleur sera représentée par 1 seul caractère : n pour noir, r pour rouge et m pour multicouleur 
     //pour ne pas avoir de problème d'allocation de mémoire pour les différents mots
     int is_special; // /!\ Tâche E.4
-    char n; // /!\ Tâche E.4 : nom de la carte spéciale
-    char d; // /!\ Tâche E.4 : description de la carte spéciale
+    char* n; // /!\ Tâche E.4 : nom de la carte spéciale
+    char* d; // /!\ Tâche E.4 : description de la carte spéciale
 };
 
 card cartes[45];     //ensemble des cartes présentes dans le jeu
@@ -91,7 +91,7 @@ int is_special_card(card c) {
 }
 
 // tâche E.4
-char get_special_card_name(card c) {
+char* get_special_card_name(card c) {
     if (c->is_special) {
         return c->n;
     }
@@ -99,7 +99,7 @@ char get_special_card_name(card c) {
 }
 
 // tâche E.4
-char get_special_card_description(card c) {
+char* get_special_card_description(card c) {
     if (c->is_special) {
         return c->d;
     }
