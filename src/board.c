@@ -105,6 +105,7 @@ void add_team(board b){
  * \param b : Le plateau de jeu.
  *
  * \return Le nombre d'équipes.
+ */
 
 /**
  * \brief Ajoute un joueur à une équipe donnée.
@@ -482,4 +483,13 @@ void marie_szafranski(board b){     //la couleur de tous les paris est remplacé
             set_slate_color(current_player, 'm');
         }
     }
+}
+
+/**
+ * \brief Retourne le nombre d'équipes sur le plateau.
+ * \param b : Le plateau de jeu.
+ * \return Le nombre d'équipes.
+ */
+int get_number_of_teams(board b) {
+    return b->nb_team;
 }
