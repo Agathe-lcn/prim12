@@ -13,6 +13,8 @@ obj/interface.o: include/interface.h include/board.h include/player.h include/ca
 	$(CC) -c src/interface.c -o $@
 obj/main.o: include/interface.h include/board.h include/player.h include/card.h src/main.c
 	$(CC) -c src/main.c -o $@
+main_gui: src/main_gui.c
+	gcc -Wall -Wextra -std=c99 -o bin/main_gui src/main_gui.c -lSDL2 -lSDL2_ttf
 
 prog: $(OBJ)
-		$(CC) -o $@ $^
+		$(CC) -o $@ $$
