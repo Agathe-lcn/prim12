@@ -6,6 +6,11 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "../include/board.h"
+#include "../include/player.h"
+#include "../include/card.h"
+#include "../include/interface.h"
+
 #define SCREEN_WIDTH 1200
 #define SCREEN_HEIGHT 800
 #define CARD_WIDTH 80
@@ -14,30 +19,6 @@
 #define NUM_TEAMS 2
 #define NUM_TURNS 3
 #define INITIAL_CARDS 5
-
-// Structures de données pour le jeu
-typedef struct {
-    int id;
-    int value;
-} Card;
-
-typedef struct {
-    int id;
-    Card* hand;
-    int hand_size;
-    Card* played_cards;
-    int played_size;
-    int bet;
-} Player;
-
-typedef struct {
-    int nb_teams;
-    Player*** teams;
-    int* players_per_team;
-    Card* discarded_cards;
-    int discarded_count;
-    int* scores;
-} Board;
 
 // Variables globales pour l'interface
 SDL_Window* window = NULL;
@@ -54,31 +35,34 @@ SDL_Color TEAM1_COLOR = {70, 130, 180, 255};
 SDL_Color TEAM2_COLOR = {220, 100, 100, 255};
 SDL_Color BUTTON_COLOR = {80, 180, 100, 255};
 SDL_Color BUTTON_HOVER = {100, 200, 120, 255};
+SDL_Color BET_COLOR = {180, 180, 100, 255};
 
-// État du jeu
-Board* game_board = NULL;
-Player* players[NUM_TEAMS][PLAYERS_PER_TEAM];
+// etat du jeu
+board game_board = NULL;
+player players[NUM_TEAMS][PLAYERS_PER_TEAM];
 int current_player_team = 0;
 int current_player_index = 0;
-int game_phase = 0; // 0 = placement des paris, 1 = jeu des cartes, 2 = résultats
+int game_phase = 0; // 0 = premier tour de paris, 1 = deuxieme tour de paris, 2 = jeu des cartes, 3 = resultats
 int cards_to_play = 0;
-Card* selected_card = NULL;
+card selected_card = NULL;
 int turn = 0;
+int bet_round = 0; // 0 = premier tour, 1 = deuxieme tour
 
 // Prototypes de fonctions
 void initialize_game();
 void initialize_sdl();
 void cleanup_sdl();
 void render_game();
-void handle_events();
-void render_card(Card* card, int x, int y, bool highlight);
+void handle_events(SDL_Event* e);
+void render_card(card c, int x, int y, bool highlight);
 void render_text(const char* text, int x, int y, TTF_Font* font, SDL_Color color);
 void render_button(const char* text, int x, int y, int width, int height, bool hover);
 void next_player();
 void calculate_scores();
 void reset_for_next_turn();
-void play_card(Card* card);
+void play_selected_card();
 void make_bet(int bet);
+int sum_played_cards(int team);
 
 int main(int argc, char* argv[]) {
     srand(time(NULL));
@@ -105,41 +89,43 @@ int main(int argc, char* argv[]) {
 }
 
 void initialize_game() {
-    // Création du plateau de jeu
-    game_board = malloc(sizeof(Board));
-    game_board->nb_teams = NUM_TEAMS;
-    game_board->players_per_team = malloc(NUM_TEAMS * sizeof(int));
-    game_board->scores = malloc(NUM_TEAMS * sizeof(int));
-    game_board->teams = malloc(NUM_TEAMS * sizeof(Player**));
+    // Creation du plateau de jeu
+    game_board = create_board();
     
+    // Creation des equipes et joueurs
     for (int t = 0; t < NUM_TEAMS; t++) {
-        game_board->players_per_team[t] = PLAYERS_PER_TEAM;
-        game_board->scores[t] = 0;
-        game_board->teams[t] = malloc(PLAYERS_PER_TEAM * sizeof(Player*));
+        add_team(game_board);
         
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            Player* player = malloc(sizeof(Player));
-            player->id = t * PLAYERS_PER_TEAM + p;
-            player->hand = malloc(10 * sizeof(Card));
-            player->hand_size = INITIAL_CARDS;
-            player->played_cards = malloc(5 * sizeof(Card));
-            player->played_size = 0;
-            player->bet = -1; // Pas encore parié
-            
-            // Initialiser les cartes du joueur
-            for (int i = 0; i < INITIAL_CARDS; i++) {
-                player->hand[i].id = i;
-                player->hand[i].value = rand() % 5 + 1; // Valeurs de 1 à 5
-            }
-            
-            players[t][p] = player;
-            game_board->teams[t][p] = player;
+            players[t][p] = create_player();
+            add_player_to_team(game_board, t, players[t][p]);
         }
     }
     
-    // Initialiser les cartes mises de côté
-    game_board->discarded_cards = malloc(50 * sizeof(Card));
-    game_board->discarded_count = 0;
+    // Creation et distribution des cartes
+    card deck[20];
+    for (int i = 0; i < 20; i++) {
+        deck[i] = create_card();
+        set_value(deck[i], (i / 4) + 1); // 0-3 → 1, 4-7 → 2, 8-11 → 3, 12-15 → 4, 16-19 → 5
+    }
+    
+    // Melanger le deck
+    for (int i = 0; i < 20; i++) {
+        int j = rand() % 20;
+        card temp = deck[i];
+        deck[i] = deck[j];
+        deck[j] = temp;
+    }
+    
+    // Distribuer les cartes
+    int card_index = 0;
+    for (int t = 0; t < NUM_TEAMS; t++) {
+        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+            for (int i = 0; i < INITIAL_CARDS; i++) {
+                add_card_to_hand(players[t][p], deck[card_index++]);
+            }
+        }
+    }
 }
 
 void initialize_sdl() {
@@ -171,8 +157,8 @@ void initialize_sdl() {
         exit(1);
     }
     
-    font = TTF_OpenFont("arial.ttf", 24);
-    title_font = TTF_OpenFont("arial.ttf", 32);
+    font = TTF_OpenFont("src/font/arial.ttf", 24);
+    title_font = TTF_OpenFont("src/font/arial.ttf", 32);
     if (!font || !title_font) {
         printf("Failed to load fonts! Using fallback.\n");
         font = TTF_OpenFont(NULL, 24);
@@ -181,20 +167,19 @@ void initialize_sdl() {
 }
 
 void cleanup_sdl() {
+    // Liberer les joueurs
     for (int t = 0; t < NUM_TEAMS; t++) {
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            free(players[t][p]->hand);
-            free(players[t][p]->played_cards);
-            free(players[t][p]);
+            if (players[t][p] != NULL) {
+                free_player(players[t][p]);
+            }
         }
-        free(game_board->teams[t]);
     }
     
-    free(game_board->players_per_team);
-    free(game_board->scores);
-    free(game_board->teams);
-    free(game_board->discarded_cards);
-    free(game_board);
+    // Liberer le plateau
+    if (game_board != NULL) {
+        free_board(game_board);
+    }
     
     TTF_CloseFont(font);
     TTF_CloseFont(title_font);
@@ -215,10 +200,10 @@ void render_game() {
     // Afficher le titre
     render_text("JEU DE CARTES", SCREEN_WIDTH/2, 30, title_font, TEXT_COLOR);
     
-    // Afficher les scores des équipes
-    for (int t = 0; t < NUM_TEAMS; t++) {
+    // Afficher les scores des equipes
+    for (int t = 0; t < get_number_of_teams(game_board); t++) {
         char score_text[50];
-        sprintf(score_text, "Equipe %d: %d points", t+1, game_board->scores[t]);
+        sprintf(score_text, "Equipe %d: %d points", t+1, get_score_of_team(game_board, t));
         
         render_text(score_text, 
                    t == 0 ? 100 : SCREEN_WIDTH - 100, 
@@ -234,13 +219,14 @@ void render_game() {
     
     // Afficher la phase du jeu
     const char* phase_text = "";
-    if (game_phase == 0) phase_text = "Phase: Paris";
-    else if (game_phase == 1) phase_text = "Phase: Jeu des cartes";
-    else phase_text = "Phase: Résultats";
+    if (game_phase == 0) phase_text = "Phase: Premier tour de paris";
+    else if (game_phase == 1) phase_text = "Phase: Deuxieme tour de paris";
+    else if (game_phase == 2) phase_text = "Phase: Jeu des cartes";
+    else phase_text = "Phase: Resultats";
     render_text(phase_text, SCREEN_WIDTH/2, 120, font, TEXT_COLOR);
     
     // Afficher le joueur actuel
-    Player* current_player = players[current_player_team][current_player_index];
+    player current_player = players[current_player_team][current_player_index];
     char player_text[50];
     sprintf(player_text, "Joueur: Equipe %d - Joueur %d", 
             current_player_team+1, current_player_index+1);
@@ -248,22 +234,41 @@ void render_game() {
     
     // Afficher les cartes du joueur actuel
     render_text("Votre main:", 100, 220, font, TEXT_COLOR);
-    for (int i = 0; i < current_player->hand_size; i++) {
-        bool highlight = (selected_card == &current_player->hand[i]);
-        render_card(&current_player->hand[i], 100 + i * (CARD_WIDTH + 10), 260, highlight);
+    for (int i = 0; i < get_size_of_hand(current_player); i++) {
+        card c = get_card_in_hand(current_player, i);
+        bool highlight = (selected_card == c);
+        render_card(c, 100 + i * (CARD_WIDTH + 10), 260, highlight);
     }
     
-    // Afficher les cartes jouées par le joueur actuel
-    render_text("Cartes jouées:", 100, 420, font, TEXT_COLOR);
-    for (int i = 0; i < current_player->played_size; i++) {
-        render_card(&current_player->played_cards[i], 100 + i * (CARD_WIDTH + 10), 460, false);
+    // Afficher les cartes jouees par le joueur actuel
+    render_text("Cartes jouees:", 100, 420, font, TEXT_COLOR);
+    for (int i = 0; i < get_number_of_played_cards(current_player); i++) {
+        card c = get_played_card(current_player, i);
+        render_card(c, 100 + i * (CARD_WIDTH + 10), 460, false);
+    }
+    
+    // Afficher les paris des joueurs
+    for (int t = 0; t < get_number_of_teams(game_board); t++) {
+        for (int p = 0; p < get_number_of_players_in_team(game_board, t); p++) {
+            int x = t == 0 ? 100 : SCREEN_WIDTH - 200;
+            int y = 120 + p * 30;
+            
+            player pl = get_player(game_board, t, p);
+            char bet_text[50];
+            const char* bet1 = get_slate(pl) == -1 ? "-" : 
+                              (get_slate(pl) == 1 ? "Victoire" : "Defaite");
+            const char* bet2 = "Non defini"; // Pourrait être etendu pour deux paris
+            
+            sprintf(bet_text, "Joueur %d: Pari=%s", p+1, bet1);
+            render_text(bet_text, x, y, font, BET_COLOR);
+        }
     }
     
     // Afficher les boutons selon la phase du jeu
     int mouse_x, mouse_y;
     SDL_GetMouseState(&mouse_x, &mouse_y);
     
-    if (game_phase == 0) { // Phase de paris
+    if (game_phase == 0 || game_phase == 1) { // Phase de paris
         render_text("Faites votre pari:", SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
         
         bool hover_victory = (mouse_x > SCREEN_WIDTH/2 - 150 && mouse_x < SCREEN_WIDTH/2 - 50 &&
@@ -272,23 +277,41 @@ void render_game() {
         
         bool hover_defeat = (mouse_x > SCREEN_WIDTH/2 + 50 && mouse_x < SCREEN_WIDTH/2 + 150 &&
                             mouse_y > 600 && mouse_y < 650);
-        render_button("Défaite", SCREEN_WIDTH/2 + 50, 600, 100, 50, hover_defeat);
+        render_button("Defaite", SCREEN_WIDTH/2 + 50, 600, 100, 50, hover_defeat);
     } 
-    else if (game_phase == 1) { // Phase de jeu des cartes
-        char cards_text[50];
-        sprintf(cards_text, "Cartes à jouer: %d", cards_to_play);
-        render_text(cards_text, SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
-        
-        if (cards_to_play > 0) {
-            render_text("Sélectionnez une carte", SCREEN_WIDTH/2, 600, font, TEXT_COLOR);
+    else if (game_phase == 2) { // Phase de jeu des cartes
+        if (cards_to_play == 0) {
+            render_text("Combien de cartes voulez-vous jouer ?", SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
+            
+            // Boutons pour choisir le nombre de cartes
+            for (int i = 0; i <= 2; i++) {
+                int btn_x = SCREEN_WIDTH/2 - 100 + i * 70;
+                bool hover = (mouse_x > btn_x && mouse_x < btn_x + 60 &&
+                             mouse_y > 600 && mouse_y < 650);
+                char num_str[10];
+                sprintf(num_str, "%d", i);
+                render_button(num_str, btn_x, 600, 60, 50, hover);
+            }
+        } else {
+            char cards_text[50];
+            sprintf(cards_text, "Cartes a jouer: %d", cards_to_play);
+            render_text(cards_text, SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
+            
+            render_text("Selectionnez une carte", SCREEN_WIDTH/2, 600, font, TEXT_COLOR);
+            
+            bool hover_confirm = (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
+                                 mouse_y > 650 && mouse_y < 700);
+            render_button("Confirmer", SCREEN_WIDTH/2 - 100, 650, 200, 50, hover_confirm);
         }
-        
-        bool hover_confirm = (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
-                             mouse_y > 650 && mouse_y < 700);
-        render_button("Confirmer", SCREEN_WIDTH/2 - 100, 650, 200, 50, hover_confirm);
     }
-    else { // Phase de résultats
-        render_text("Tour terminé!", SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
+    else { // Phase de resultats
+        // Afficher les scores du tour
+        int score0 = sum_played_cards(0);
+        int score1 = sum_played_cards(1);
+        
+        char score_text[100];
+        sprintf(score_text, "Equipe 0: %d points, Equipe 1: %d points", score0, score1);
+        render_text(score_text, SCREEN_WIDTH/2, 550, font, TEXT_COLOR);
         
         bool hover_next = (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
                           mouse_y > 650 && mouse_y < 700);
@@ -302,49 +325,64 @@ void handle_events(SDL_Event* e) {
     int mouse_x, mouse_y;
     SDL_GetMouseState(&mouse_x, &mouse_y);
     
-    Player* current_player = players[current_player_team][current_player_index];
+    player current_player = players[current_player_team][current_player_index];
     
     if (e->type == SDL_MOUSEBUTTONDOWN) {
-        if (game_phase == 0) { // Phase de paris
+        if (game_phase == 0 || game_phase == 1) { // Phase de paris
             // Bouton Victoire
             if (mouse_x > SCREEN_WIDTH/2 - 150 && mouse_x < SCREEN_WIDTH/2 - 50 &&
                 mouse_y > 600 && mouse_y < 650) {
                 make_bet(1);
             }
-            // Bouton Défaite
+            // Bouton Defaite
             else if (mouse_x > SCREEN_WIDTH/2 + 50 && mouse_x < SCREEN_WIDTH/2 + 150 &&
                      mouse_y > 600 && mouse_y < 650) {
                 make_bet(0);
             }
         }
-        else if (game_phase == 1) { // Phase de jeu des cartes
-            // Sélection de carte
-            for (int i = 0; i < current_player->hand_size; i++) {
-                int card_x = 100 + i * (CARD_WIDTH + 10);
-                int card_y = 260;
-                
-                if (mouse_x > card_x && mouse_x < card_x + CARD_WIDTH &&
-                    mouse_y > card_y && mouse_y < card_y + CARD_HEIGHT) {
-                    selected_card = &current_player->hand[i];
-                    break;
+        else if (game_phase == 2) { // Phase de jeu des cartes
+            if (cards_to_play == 0) {
+                // Choix du nombre de cartes a jouer
+                for (int i = 0; i <= 2; i++) {
+                    int btn_x = SCREEN_WIDTH/2 - 100 + i * 70;
+                    if (mouse_x > btn_x && mouse_x < btn_x + 60 &&
+                        mouse_y > 600 && mouse_y < 650) {
+                        cards_to_play = i;
+                        if (cards_to_play == 0) {
+                            next_player();
+                        }
+                        break;
+                    }
                 }
-            }
-            
-            // Bouton Confirmer
-            if (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
-                mouse_y > 650 && mouse_y < 700) {
-                if (selected_card && cards_to_play > 0) {
-                    play_card(selected_card);
-                    selected_card = NULL;
+            } else {
+                // Selection de carte
+                for (int i = 0; i < get_size_of_hand(current_player); i++) {
+                    int card_x = 100 + i * (CARD_WIDTH + 10);
+                    int card_y = 260;
+                    
+                    if (mouse_x > card_x && mouse_x < card_x + CARD_WIDTH &&
+                        mouse_y > card_y && mouse_y < card_y + CARD_HEIGHT) {
+                        selected_card = get_card_in_hand(current_player, i);
+                        break;
+                    }
                 }
                 
-                // Passer au joueur suivant si toutes les cartes ont été jouées
-                if (cards_to_play == 0) {
-                    next_player();
+                // Bouton Confirmer
+                if (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
+                    mouse_y > 650 && mouse_y < 700) {
+                    if (selected_card && cards_to_play > 0) {
+                        play_selected_card();
+                        cards_to_play--;
+                    }
+                    
+                    // Passer au joueur suivant si toutes les cartes ont ete jouees
+                    if (cards_to_play == 0) {
+                        next_player();
+                    }
                 }
             }
         }
-        else if (game_phase == 2) { // Phase de résultats
+        else if (game_phase == 3) { // Phase de resultats
             // Bouton Tour Suivant
             if (mouse_x > SCREEN_WIDTH/2 - 100 && mouse_x < SCREEN_WIDTH/2 + 100 &&
                 mouse_y > 650 && mouse_y < 700) {
@@ -354,7 +392,7 @@ void handle_events(SDL_Event* e) {
     }
 }
 
-void render_card(Card* card, int x, int y, bool highlight) {
+void render_card(card c, int x, int y, bool highlight) {
     // Dessiner le rectangle de la carte
     SDL_Rect card_rect = {x, y, CARD_WIDTH, CARD_HEIGHT};
     
@@ -377,8 +415,8 @@ void render_card(Card* card, int x, int y, bool highlight) {
     SDL_RenderDrawRect(renderer, &card_rect);
     
     // Afficher la valeur de la carte
-    char value_str[3];
-    sprintf(value_str, "%d", card->value);
+    char value_str[20];
+    sprintf(value_str, "%d", get_card_id(c), get_value(c));
     render_text(value_str, x + CARD_WIDTH/2, y + CARD_HEIGHT/2, font, (SDL_Color){0, 0, 0, 255});
 }
 
@@ -438,21 +476,25 @@ void next_player() {
         if (current_player_team >= NUM_TEAMS) {
             current_player_team = 0;
             
-            // Tous les joueurs ont joué, passer à la phase suivante
             if (game_phase == 0) {
-                game_phase = 1; // Passer à la phase de jeu des cartes
-                
-                // Déterminer combien de cartes chaque joueur doit jouer
-                for (int t = 0; t < NUM_TEAMS; t++) {
-                    for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-                        players[t][p]->played_size = 0;
-                    }
-                }
-                
-                cards_to_play = 2; // Chaque joueur joue 2 cartes par défaut
+                game_phase = 1; // Passer au deuxieme tour de paris
             }
             else if (game_phase == 1) {
-                game_phase = 2; // Passer à la phase de résultats
+                game_phase = 2; // Passer a la phase de jeu des cartes
+                
+                // Reinitialiser les cartes jouees pour tous les joueurs
+                for (int t = 0; t < NUM_TEAMS; t++) {
+                    for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
+                        // Simuler la suppression des cartes jouees
+                        while (get_number_of_played_cards(players[t][p]) > 0) {
+                            card c = get_played_card(players[t][p], 0);
+                            remove_played_card(players[t][p], c);
+                        }
+                    }
+                }
+            }
+            else if (game_phase == 2) {
+                game_phase = 3; // Passer a la phase de resultats
                 calculate_scores();
             }
         }
@@ -460,30 +502,35 @@ void next_player() {
 }
 
 void make_bet(int bet) {
-    Player* current_player = players[current_player_team][current_player_index];
-    current_player->bet = bet;
+    player current_player = players[current_player_team][current_player_index];
+    set_slate(current_player, bet);
     next_player();
 }
 
-void play_card(Card* card) {
-    Player* current_player = players[current_player_team][current_player_index];
+void play_selected_card() {
+    if (!selected_card) return;
     
-    // Déplacer la carte de la main vers les cartes jouées
-    current_player->played_cards[current_player->played_size] = *card;
-    current_player->played_size++;
+    player current_player = players[current_player_team][current_player_index];
     
-    // Supprimer la carte de la main
-    for (int i = 0; i < current_player->hand_size; i++) {
-        if (&current_player->hand[i] == card) {
-            for (int j = i; j < current_player->hand_size - 1; j++) {
-                current_player->hand[j] = current_player->hand[j+1];
-            }
-            current_player->hand_size--;
-            break;
+    // Jouer la carte selectionnee
+    play_card(current_player, selected_card);
+    
+    // Retirer la carte de la main
+    remove_card_from_hand(current_player, selected_card);
+    
+    selected_card = NULL;
+}
+
+int sum_played_cards(int team) {
+    int sum = 0;
+    for (int p = 0; p < get_number_of_players_in_team(game_board, team); p++) {
+        player pl = get_player(game_board, team, p);
+        for (int c = 0; c < get_number_of_played_cards(pl); c++) {
+            card c_card = get_played_card(pl, c);
+            sum += get_value(c_card);
         }
     }
-    
-    cards_to_play--;
+    return sum;
 }
 
 void calculate_scores() {
@@ -491,27 +538,25 @@ void calculate_scores() {
     
     // Calculer les scores bruts
     for (int t = 0; t < NUM_TEAMS; t++) {
-        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            Player* player = players[t][p];
-            for (int c = 0; c < player->played_size; c++) {
-                scores[t] += player->played_cards[c].value;
-            }
-        }
+        scores[t] = sum_played_cards(t);
     }
     
     // Appliquer les paris
     for (int t = 0; t < NUM_TEAMS; t++) {
-        for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            Player* player = players[t][p];
+        for (int p = 0; p < get_number_of_players_in_team(game_board, t); p++) {
+            player pl = get_player(game_board, t, p);
+            int bet = get_slate(pl);
             
-            if (player->bet == 1) { // Pari victoire
+            if (bet == 1) { // Pari victoire
                 if (scores[t] > scores[(t+1)%2]) {
-                    game_board->scores[t]++;
+                    int current_score = get_score_of_team(game_board, t);
+                    set_score_of_team(game_board, t, current_score + 1);
                 }
             }
-            else if (player->bet == 0) { // Pari défaite
+            else if (bet == 0) { // Pari defaite
                 if (scores[t] < scores[(t+1)%2]) {
-                    game_board->scores[t]++;
+                    int current_score = get_score_of_team(game_board, t);
+                    set_score_of_team(game_board, t, current_score + 1);
                 }
             }
         }
@@ -523,34 +568,39 @@ void reset_for_next_turn() {
     
     if (turn >= NUM_TURNS) {
         // Fin du jeu
+        char final_scores[100];
+        sprintf(final_scores, "Scores finaux:\nEquipe 0: %d points\nEquipe 1: %d points", 
+                get_score_of_team(game_board, 0), get_score_of_team(game_board, 1));
+        
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, 
                                 "Fin du jeu", 
-                                "La partie est terminée!",
+                                final_scores,
                                 window);
         exit(0);
     }
     
-    // Réinitialiser pour le prochain tour
+    // Reinitialiser pour le prochain tour
     game_phase = 0;
     current_player_team = 0;
     current_player_index = 0;
     cards_to_play = 0;
     selected_card = NULL;
+    bet_round = 0;
     
-    // Réinitialiser les joueurs
+    // Reinitialiser les joueurs
     for (int t = 0; t < NUM_TEAMS; t++) {
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
-            Player* player = players[t][p];
-            player->bet = -1;
-            player->played_size = 0;
+            player pl = players[t][p];
+            set_slate(pl, -1); // Reinitialiser le pari
             
-            // Réapprovisionner la main si nécessaire
-            if (player->hand_size < 5) {
-                for (int i = player->hand_size; i < 5; i++) {
-                    player->hand[i].id = i;
-                    player->hand[i].value = rand() % 5 + 1;
-                }
-                player->hand_size = 5;
+            // Supprimer les cartes jouees
+            while (get_number_of_played_cards(pl) > 0) {
+                card c = get_played_card(pl, 0);
+                remove_played_card(pl, c);
+            }
+            
+            // Reapprovisionner la main si necessaire
+            if (get_size_of_hand(pl) < INITIAL_CARDS) {
             }
         }
     }
