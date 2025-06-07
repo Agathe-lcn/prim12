@@ -267,9 +267,6 @@ card ask_target_card(board b) {
     printf("\n=== Cartes dans les mains des joueurs ===\n");
     int valid_entries = 0;
     card available_cards[NUM_TEAMS * PLAYERS_PER_TEAM * 5]; // Taille max suffisante
-    int teams[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
-    int players[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
-    int cards[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
 
     // Lister toutes les cartes dans les mains des joueurs
     for (int t = 0; t < NUM_TEAMS; t++) {
@@ -285,9 +282,6 @@ card ask_target_card(board b) {
                            valid_entries, t, p, i, get_value(c), get_card_color(c));
                     
                     available_cards[valid_entries] = c;
-                    teams[valid_entries] = t;
-                    players[valid_entries] = p;
-                    cards[valid_entries] = i;
                     valid_entries++;
                 }
             }
