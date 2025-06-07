@@ -139,7 +139,7 @@ void initialize_sdl() {
         exit(1);
     }
     
-    window = SDL_CreateWindow("Jeu de Cartes", 
+    window = SDL_CreateWindow("POKER", 
                               SDL_WINDOWPOS_CENTERED, 
                               SDL_WINDOWPOS_CENTERED, 
                               SCREEN_WIDTH, 
@@ -198,7 +198,7 @@ void render_game() {
     SDL_RenderClear(renderer);
     
     // Afficher le titre
-    render_text("JEU DE CARTES", SCREEN_WIDTH/2, 30, title_font, TEXT_COLOR);
+    render_text("POKER", SCREEN_WIDTH/2, 30, title_font, TEXT_COLOR);
     
     // Afficher les scores des equipes
     for (int t = 0; t < get_number_of_teams(game_board); t++) {
