@@ -252,29 +252,72 @@ void collect_played_cards(board b, player p) {
 //// Tache E.4 
 
 /**
- * \brief Demande à l'utilisateur de choisir une carte à jouer
+ * \brief Demande à l'utilisateur de choisir une carte à cibler
  * \param b Le plateau de jeu
  * \return La carte choisie par l'utilisateur
  */
 
+/**
+ * \brief Demande à l'utilisateur de choisir une carte à cibler parmi les mains des joueurs
+ * \param b Le plateau de jeu
+ * \return La carte choisie par l'utilisateur
+ */
 card ask_target_card(board b) {
-    printf("Choisissez une carte à cibler :\n");
+
+    printf("\n=== Cartes dans les mains des joueurs ===\n");
+    int valid_entries = 0;
+    card available_cards[NUM_TEAMS * PLAYERS_PER_TEAM * 5]; // Taille max suffisante
+    int teams[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
+    int players[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
+    int cards[NUM_TEAMS * PLAYERS_PER_TEAM * 5];
+
+    // Lister toutes les cartes dans les mains des joueurs
     for (int t = 0; t < NUM_TEAMS; t++) {
         for (int p = 0; p < PLAYERS_PER_TEAM; p++) {
             player pl = get_player(b, t, p);
-            for (int i = 0; i < get_number_of_played_cards(pl); i++) {
-                card c = get_played_card(pl, i);
-                printf("Équipe %d, Joueur %d: Carte %d (Valeur: %d, Couleur: %c)\n",
-                       t, p, i, get_value(c), get_card_color(c));
+            if (pl == NULL) continue;
+
+            int hand_size = get_size_of_hand(pl);
+            for (int i = 0; i < hand_size; i++) {
+                card c = get_card_in_hand(pl, i);
+                if (c != NULL) {
+                    printf("%d - Equipe %d, Joueur %d, Carte %d (Val: %d, Col: %c)\n",
+                           valid_entries, t, p, i, get_value(c), get_card_color(c));
+                    
+                    available_cards[valid_entries] = c;
+                    teams[valid_entries] = t;
+                    players[valid_entries] = p;
+                    cards[valid_entries] = i;
+                    valid_entries++;
+                }
             }
         }
     }
+
+    if (valid_entries == 0) {
+        printf("Aucune carte disponible dans les mains des joueurs.\n");
+        return NULL;
+    }
+
+    // Demander sélection
+    int choice;
+    printf("\nChoisissez une carte à cibler (0-%d) : ", valid_entries-1);
     
-    int team, player, card_idx;
-    printf("Entrez l'équipe, le joueur et l'index de la carte (ex: 0 1 2): ");
-    scanf("%d %d %d", &team, &player, &card_idx);
-    
-    return get_played_card(get_player(b, team, player), card_idx);
+    while (1) {
+        if (scanf("%d", &choice) != 1) {
+            // Nettoyer le buffer en cas d'entrée invalide
+            while (getchar() != '\n');
+            printf("Entrée invalide. Veuillez entrer un nombre entre 0 et %d : ", valid_entries-1);
+            continue;
+        }
+        
+        if (choice >= 0 && choice < valid_entries) {
+            break;
+        }
+        printf("Choix invalide. Veuillez entrer un nombre entre 0 et %d : ", valid_entries-1);
+    }
+
+    return available_cards[choice];
 }
 
 
@@ -387,8 +430,8 @@ int main() {
 
                 for (int i = 0; i < nb && !quit_requested; i++) {
                     card chosen = ask_card(pl);
+
                     play_card(pl, chosen);
-                    remove_card_from_hand(pl, chosen); // Pour ne pas la rejouer
 
                     //TACHE E4
 
@@ -397,26 +440,56 @@ int main() {
 
                         if (strcmp(nom_carte, "Thuy Vo") == 0){
                             card cible = ask_target_card(plateau);     //demander quelle carte modifier
+
+                            while (cible == NULL) {
+                                printf("La carte ciblée est invalide, choisissez-en une autre.\n");
+                                cible = ask_target_card(plateau); // Redemander une carte valide
+                            }
+
                             thuy_vo(cible);
                         }
 
                         else if (strcmp(nom_carte, "David Roussel") == 0) {
                             card cible = ask_target_card(plateau);     //demander quelle carte modifier
+
+                            while (cible == NULL) {
+                                printf("La carte ciblée est invalide, choisissez-en une autre.\n");
+                                cible = ask_target_card(plateau); // Redemander une carte valide
+                            }
+
                             david_roussel(cible);
                         }
 
                         else if (strcmp(nom_carte, "Abass Sagna") == 0) {
                             card cible = ask_target_card(plateau);     //demander quelle carte modifier
+
+                            while (cible == NULL) {
+                                printf("La carte ciblée est invalide, choisissez-en une autre.\n");
+                                cible = ask_target_card(plateau); // Redemander une carte valide
+                            }
+
                             abass_sagna(cible);
                         }
 
                         else if (strcmp(nom_carte, "Renaud Rioboo") == 0) {
                             card cible = ask_target_card(plateau);     //demander quelle carte modifier
+
+                            while (cible == NULL) {
+                                printf("La carte ciblée est invalide, choisissez-en une autre.\n");
+                                cible = ask_target_card(plateau); // Redemander une carte valide
+                            }
+
                             renaud_rioboo(cible);
                         }
 
                         else if (strcmp(nom_carte, "Kevin Goilard") == 0) {
                             card cible = ask_target_card(plateau);     //demander quelle carte modifier
+
+                            while (cible == NULL) {
+                                printf("La carte ciblée est invalide, choisissez-en une autre.\n");
+                                cible = ask_target_card(plateau); // Redemander une carte valide
+                            }
+
                             kevin_goilard(cible);
                         }
 
@@ -455,6 +528,8 @@ int main() {
                             marie_szafranski(plateau);
                         }
                     }
+
+                    remove_card_from_hand(pl, chosen); // Pour ne pas la rejouer
                      
                 }
             }

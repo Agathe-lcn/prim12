@@ -20,7 +20,14 @@ void display_board(board b) {
             printf("Main (%d cartes): ", get_size_of_hand(p)); // Affiche le nombre de cartes dans la main
             for (int k = 0; k < get_size_of_hand(p); k++) {
                 card c = get_card_in_hand(p, k); // Récupère chaque carte dans la main
-                printf("[ID: %d, Valeur: %d Couleur: %c] ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte (ajout tâche E.2)
+                printf("[ID: %d, Valeur: %d Couleur: %c ", get_card_id(c), get_value(c), get_card_color(c)); // Affiche les détails de la carte (ajout tâche E.2)
+
+                // Tâche E.4 : Vérifie si la carte est spéciale
+                if (is_special_card(c)) { 
+                    printf("Spéciale: %s ", get_special_card_name(c)); // Affiche le nom de la carte spéciale
+                }
+                printf("] "); // Ferme l'affichage de la carte
+
             }
             printf("\nCartes jouées (%d cartes): ", get_number_of_played_cards(p)); // Affiche le nombre de cartes jouées
             for (int k = 0; k < get_number_of_played_cards(p); k++) {
@@ -112,7 +119,13 @@ card ask_card(player p) {
     printf("Joueuse %d, voici vos cartes :\n", get_player_id(p));
     for (int i = 0; i < get_size_of_hand(p); i++) {
         card c = get_card_in_hand(p, i);
-        printf("Index %d: [ID: %d, Valeur: %d]\n", i, get_card_id(c), get_value(c));
+        printf("Index %d: [ID: %d, Valeur: %d", i, get_card_id(c), get_value(c));
+
+        // Tâche E.4 : Vérifie si la carte est spéciale
+        if (is_special_card(c)) {
+            printf(", Spéciale: %s", get_special_card_name(c)); // Affiche le nom de la carte spéciale
+        }
+        printf("]\n"); // Ferme l'affichage de la carte
     }
 
     // Demander à la joueuse de choisir une carte
